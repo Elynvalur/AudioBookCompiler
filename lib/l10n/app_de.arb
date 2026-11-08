@@ -4,10 +4,49 @@
   "emptyHint": "Noch keine Dateien. Füge Audiodateien hinzu.",
   "addFiles": "Dateien hinzufügen",
   "remove": "Entfernen",
-  "duplicateSubtitle": "Mehrfach in der Liste · {path}",
-  "@duplicateSubtitle": {
+  "fileMenu": "Ablage",
+  "addFilesMenu": "Dateien hinzufügen…",
+  "overviewTitle": "Titel",
+  "overviewChapters": "Kapitel",
+  "overviewDuration": "Gesamtdauer",
+  "coverDropHint": "Cover hierher ziehen",
+  "play": "Abspielen",
+  "pause": "Pause",
+  "skipBack": "Zurück",
+  "skipForward": "Vor",
+  "newProjectMenu": "Neues Projekt",
+  "openProjectMenu": "Projekt öffnen…",
+  "recentMenu": "Zuletzt geöffnet",
+  "clearRecentMenu": "Liste löschen",
+  "saveMenu": "Sichern",
+  "saveAsMenu": "Sichern unter…",
+  "untitled": "Hörbuch",
+  "ok": "OK",
+  "cancel": "Abbrechen",
+  "discard": "Verwerfen",
+  "unsavedTitle": "Ungesicherte Änderungen",
+  "unsavedMessage": "Das aktuelle Projekt hat ungesicherte Änderungen. Möchtest du sie verwerfen?",
+  "openFailed": "Projekt konnte nicht geöffnet werden",
+  "saveFailed": "Projekt konnte nicht gesichert werden",
+  "editMenu": "Bearbeiten",
+  "selectAllMenu": "Alles auswählen",
+  "addFolder": "Ordner hinzufügen",
+  "addFolderMenu": "Ordner hinzufügen…",
+  "rename": "Umbenennen",
+  "showInFinder": "Im Finder zeigen",
+  "removeCount": "{count} Einträge entfernen",
+  "@removeCount": {
     "placeholders": {
-      "path": {"type": "String"}
+      "count": {
+        "type": "int"
+      }
     }
-  }
+  },
+  "undoMenu": "Widerrufen",
+  "finalize": "Fertigstellen",
+  "playFailed": "Datei kann nicht abgespielt werden",
+  "overviewAuthor": "Autor",
+  "overviewNarrator": "Sprecher",
+  "importMetadata": "Metadaten übernehmen",
+  "importMetadataFailed": "Metadaten konnten nicht gelesen werden"
 }

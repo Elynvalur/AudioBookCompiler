@@ -122,11 +122,233 @@ abstract class AppLocalizations {
   /// **'Entfernen'**
   String get remove;
 
-  /// No description provided for @duplicateSubtitle.
+  /// No description provided for @fileMenu.
   ///
   /// In de, this message translates to:
-  /// **'Mehrfach in der Liste · {path}'**
-  String duplicateSubtitle(String path);
+  /// **'Ablage'**
+  String get fileMenu;
+
+  /// No description provided for @addFilesMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateien hinzufügen…'**
+  String get addFilesMenu;
+
+  /// No description provided for @overviewTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel'**
+  String get overviewTitle;
+
+  /// No description provided for @overviewChapters.
+  ///
+  /// In de, this message translates to:
+  /// **'Kapitel'**
+  String get overviewChapters;
+
+  /// No description provided for @overviewDuration.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesamtdauer'**
+  String get overviewDuration;
+
+  /// No description provided for @coverDropHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover hierher ziehen'**
+  String get coverDropHint;
+
+  /// No description provided for @play.
+  ///
+  /// In de, this message translates to:
+  /// **'Abspielen'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In de, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @skipBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get skipBack;
+
+  /// No description provided for @skipForward.
+  ///
+  /// In de, this message translates to:
+  /// **'Vor'**
+  String get skipForward;
+
+  /// No description provided for @newProjectMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Projekt'**
+  String get newProjectMenu;
+
+  /// No description provided for @openProjectMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Projekt öffnen…'**
+  String get openProjectMenu;
+
+  /// No description provided for @recentMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt geöffnet'**
+  String get recentMenu;
+
+  /// No description provided for @clearRecentMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste löschen'**
+  String get clearRecentMenu;
+
+  /// No description provided for @saveMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Sichern'**
+  String get saveMenu;
+
+  /// No description provided for @saveAsMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Sichern unter…'**
+  String get saveAsMenu;
+
+  /// No description provided for @untitled.
+  ///
+  /// In de, this message translates to:
+  /// **'Hörbuch'**
+  String get untitled;
+
+  /// No description provided for @ok.
+  ///
+  /// In de, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @cancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get cancel;
+
+  /// No description provided for @discard.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get discard;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ungesicherte Änderungen'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Das aktuelle Projekt hat ungesicherte Änderungen. Möchtest du sie verwerfen?'**
+  String get unsavedMessage;
+
+  /// No description provided for @openFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Projekt konnte nicht geöffnet werden'**
+  String get openFailed;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Projekt konnte nicht gesichert werden'**
+  String get saveFailed;
+
+  /// No description provided for @editMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get editMenu;
+
+  /// No description provided for @selectAllMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles auswählen'**
+  String get selectAllMenu;
+
+  /// No description provided for @addFolder.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner hinzufügen'**
+  String get addFolder;
+
+  /// No description provided for @addFolderMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner hinzufügen…'**
+  String get addFolderMenu;
+
+  /// No description provided for @rename.
+  ///
+  /// In de, this message translates to:
+  /// **'Umbenennen'**
+  String get rename;
+
+  /// No description provided for @showInFinder.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Finder zeigen'**
+  String get showInFinder;
+
+  /// No description provided for @removeCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Einträge entfernen'**
+  String removeCount(int count);
+
+  /// No description provided for @undoMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Widerrufen'**
+  String get undoMenu;
+
+  /// No description provided for @finalize.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertigstellen'**
+  String get finalize;
+
+  /// No description provided for @playFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei kann nicht abgespielt werden'**
+  String get playFailed;
+
+  /// No description provided for @overviewAuthor.
+  ///
+  /// In de, this message translates to:
+  /// **'Autor'**
+  String get overviewAuthor;
+
+  /// No description provided for @overviewNarrator.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprecher'**
+  String get overviewNarrator;
+
+  /// No description provided for @importMetadata.
+  ///
+  /// In de, this message translates to:
+  /// **'Metadaten übernehmen'**
+  String get importMetadata;
+
+  /// No description provided for @importMetadataFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Metadaten konnten nicht gelesen werden'**
+  String get importMetadataFailed;
 }
 
 class _AppLocalizationsDelegate
