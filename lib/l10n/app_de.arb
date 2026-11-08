@@ -1,0 +1,13 @@
+{
+  "@@locale": "de",
+  "appTitle": "AudioBook Compiler",
+  "emptyHint": "Noch keine Dateien. Füge Audiodateien hinzu.",
+  "addFiles": "Dateien hinzufügen",
+  "remove": "Entfernen",
+  "duplicateSubtitle": "Mehrfach in der Liste · {path}",
+  "@duplicateSubtitle": {
+    "placeholders": {
+      "path": {"type": "String"}
+    }
+  }
+}
