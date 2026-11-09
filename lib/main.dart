@@ -4,6 +4,8 @@ import 'dart:math';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
+// ignore: implementation_imports
+import 'package:file_selector_macos/src/messages.g.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
@@ -724,13 +726,6 @@ class _FileListPageState extends State<FileListPage> {
     return result;
   }
 
-  Future<void> _addFolder() async {
-    final dir = await getDirectoryPath();
-    if (dir == null) return;
-    final found = await _collectAudio([dir]);
-    _appendFiles(found);
-  }
-
   // shortcut: uses Homebrew's ffmpeg/ffprobe; bundle ffmpeg before distributing the app
   static String _tool(String name) => [
     '/opt/homebrew/bin/$name',
@@ -792,9 +787,18 @@ class _FileListPageState extends State<FileListPage> {
   }
 
   Future<void> _addFiles() async {
-    final picked = await openFiles(acceptedTypeGroups: [_audioTypes]);
-    if (picked.isEmpty) return;
-    _appendFiles(picked);
+    final OpenPanelOptions options = OpenPanelOptions(
+      allowsMultipleSelection: true,
+      canChooseDirectories: true,
+      canChooseFiles: true, baseOptions: SavePanelOptions(
+        allowedFileTypes: AllowedTypes(
+          extensions: _audioTypes.extensions!),
+          canCreateDirectories: false,
+          prompt: 'Add Files'
+      ));
+    final selection = await FileSelectorApi().displayOpenPanel(options);
+    final found = await _collectAudio(selection);
+    _appendFiles(found);
   }
 
   Set<String> get _duplicatePaths {
@@ -890,15 +894,6 @@ class _FileListPageState extends State<FileListPage> {
               ),
               onSelected: _addFiles,
             ),
-            PlatformMenuItem(
-              label: l10n.addFolderMenu,
-              shortcut: const SingleActivator(
-                LogicalKeyboardKey.keyO,
-                meta: true,
-                alt: true,
-              ),
-              onSelected: _addFolder,
-            ),
           ],
         ),
         PlatformMenu(
@@ -945,13 +940,6 @@ class _FileListPageState extends State<FileListPage> {
                     onPressed: _addFiles,
                     showLabel: false,
                     tooltipMessage: l10n.addFiles,
-                  ),
-                  ToolBarIconButton(
-                    label: l10n.addFolder,
-                    icon: const MacosIcon(CupertinoIcons.folder_badge_plus),
-                    onPressed: _addFolder,
-                    showLabel: false,
-                    tooltipMessage: l10n.addFolder,
                   ),
                 ],
               ),
