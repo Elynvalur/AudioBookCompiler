@@ -5,12 +5,11 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:macos_ui/macos_ui.dart';
 
 import 'l10n/app_localizations.dart';
-
 import 'filelist_page.dart';
 
 Future<void> main() async {
   await const MacosWindowUtilsConfig(
-    toolbarStyle: NSWindowToolbarStyle.unified,
+    toolbarStyle: NSWindowToolbarStyle.expanded,
   ).apply();
   runApp(const AudioBookApp());
 }
@@ -27,7 +26,7 @@ class AudioBookApp extends StatelessWidget {
       theme: MacosThemeData.light(),
       darkTheme: MacosThemeData.dark(),
       themeMode: ThemeMode.system,
-      home: const FileListPage(),
+      home: const FileListAlternativePage(),
     );
   }
 }
