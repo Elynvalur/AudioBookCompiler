@@ -1,3 +1,4 @@
+// ignore: unused_import
 import '../ffprobe.dart';
 
 class Chapter {

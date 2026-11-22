@@ -125,24 +125,6 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
-  TableRow _detailRow({required String name}) {
-    return TableRow(
-      children: [
-        Text(name),
-        MacosTextField(placeholder: 'Input'),
-      ],
-    );
-
-    //   return Row(
-    //     mainAxisAlignment: MainAxisAlignment.center,
-    //     children: [
-    //       SizedBox(child: Text(name, softWrap: false, overflow: TextOverflow.fade)),
-    //       const SizedBox(width: 8),
-    //       SizedBox(width: 75, child: MacosTextField(placeholder: 'Input')),
-    //     ],
-    //   );
-  }
-
   Widget _dropAudiobookCoverArea() {
     final typography = MacosTheme.of(context).typography;
     final grayColor = typography.body.copyWith(
