@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'Cover hierher ziehen'**
   String get coverDropHint;
 
+  /// No description provided for @noCoverHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Cover'**
+  String get noCoverHint;
+
   /// No description provided for @play.
   ///
   /// In de, this message translates to:

@@ -39,6 +39,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coverDropHint => 'Drop cover here';
 
   @override
+  String get noCoverHint => 'No Cover';
+
+  @override
   String get play => 'Play';
 
   @override

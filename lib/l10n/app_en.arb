@@ -11,6 +11,7 @@
   "overviewChapters": "Chapters",
   "overviewDuration": "Total duration",
   "coverDropHint": "Drop cover here",
+  "noCoverHint": "No Cover",
   "play": "Play",
   "pause": "Pause",
   "skipBack": "Skip back",

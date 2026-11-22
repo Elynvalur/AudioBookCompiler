@@ -10,6 +10,7 @@
   "overviewChapters": "Kapitel",
   "overviewDuration": "Gesamtdauer",
   "coverDropHint": "Cover hierher ziehen",
+  "noCoverHint": "Kein Cover",
   "play": "Abspielen",
   "pause": "Pause",
   "skipBack": "Zurück",
