@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:audio_book_compiler/chapter_entry.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/cupertino.dart';
@@ -23,6 +24,8 @@ class FileListAlternativePage extends StatefulWidget {
 class _FileListAlternativePageState extends State<FileListAlternativePage> {
   bool _draggingCoverArea = false;
   bool _draggingChapterListArea = false;
+  Chapter? _highlightedChapter;
+  Chapter? _editingChapter;
 
   final ScrollController _sc = ScrollController();
   final List<Chapter> _chapterFiles = [];
@@ -272,11 +275,14 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
-  Future<void> _loadMetadata() async {
+  Future<void> _loadChapters(Iterable<DropItem> files) async {
     // Loads the Metadata for all chapters in _chapterFiles where the duration is not null (= not maintained yet)
 
-    for (final chapter in _chapterFiles.where((c) => c.duration == null)) {
-      chapter.tags = await readMetadata(filePath: chapter.filePath);
+    for (final file in files) {
+      final Chapter chapter = Chapter(file.path);
+
+      chapter.tags = await readMetadata(chapter);
+      if (!mounted) return;
 
       try {
         final d = double.parse(chapter.tags!['format']['duration']);
@@ -286,16 +292,18 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
           (chapter.tags!['format']['tags']['track'] as String).split('/').first,
         );
 
-        if (!mounted) return;
-        setState(() {
-          chapter.duration = duration;
-          chapter.title = title;
-          chapter.tracknumber = tracknumber;
-        });
+        chapter.duration = duration;
+        chapter.tracknumber = tracknumber;
+        chapter.title = title;
+        chapter.initialTitle = title;
       } catch (e) {
         debugPrint(e.toString());
       }
+
+      debugPrint('Adding chapter ${chapter.filePath}');
+      setState(() => _chapterFiles.add(chapter));
     }
+    return;
   }
 
   Widget _buildAudioListArea() {
@@ -312,15 +320,12 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
           _draggingChapterListArea = false;
         }),
       },
-      onDragDone: (details) => {
-        setState(() {
-          Iterable<DropItem> validFiles = details.files.where(
-            (e) => _hasExtension(e.path, audioBookFileTypes),
-          );
-          _chapterFiles.addAll(validFiles.map((e) => Chapter(e.path)));
-        }),
+      onDragDone: (details) {
+        Iterable<DropItem> validFiles = details.files.where(
+          (e) => _hasExtension(e.path, audioBookFileTypes),
+        );
 
-        _loadMetadata(),
+        _loadChapters(validFiles);
       },
       child: _chapterFiles.isEmpty
           ? Center(
@@ -335,78 +340,24 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
 
               padding: EdgeInsets.all(4),
               children: _chapterFiles
-                  .map((e) => _buildChapterEntry(chapter: e))
+                  .map(
+                    (e) => GestureDetector(
+                      key: ObjectKey(e),
+                      onTap: () => setState(() {_highlightedChapter = e; _editingChapter = null;}),
+                      onSecondaryTap: () => setState(() {
+                        _highlightedChapter = e;
+                        _editingChapter = e;}),
+                      child: ChapterEntry(
+                        chapter: e,
+                        highlighted: identical(_highlightedChapter, e),
+                        editMode: identical(_editingChapter, e),
+                        onEditDone: (_) =>
+                            setState(() => _editingChapter = null),
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
-    );
-  }
-
-  Widget _buildChapterEntry({required Chapter chapter}) {
-    final textStyleChapterName = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-    );
-
-    final textStyleFilePath = TextStyle(
-      fontSize: 12,
-      color: MacosColors.placeholderTextColor,
-    );
-
-    final title = chapter.title ?? '';
-    final tracknumber = chapter.tracknumber;
-
-    return Container(
-      key: ObjectKey(chapter),
-      clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.fromLTRB(0, 0, 5, 8),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
-
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            alignment: Alignment.center,
-            child: Text('$tracknumber', style: textStyleChapterName),
-          ),
-          Expanded(
-            child: Column(
-              spacing: 2,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  softWrap: false,
-                  style: textStyleChapterName,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                MouseRegion(
-
-                  onHover: (_) {},
-                  onExit:(event) => {},
-                  child: Text(
-                    chapter.filePath,
-                    softWrap: false,
-                    style: textStyleFilePath,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '34:32',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-              Text('01:34:32', style: TextStyle(fontSize: 12)),
-            ],
-          ),
-          SizedBox(width: 50),
-        ],
-      ),
     );
   }
 }

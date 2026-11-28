@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'models/chapter.dart';
 
 // shortcut: uses Homebrew's ffmpeg/ffprobe; bundle ffmpeg before distributing the app
 String _tool(String name) => [
@@ -7,7 +8,7 @@ String _tool(String name) => [
   '/usr/local/bin/$name',
 ].firstWhere((p) => File(p).existsSync(), orElse: () => name);
 
-Future<Map<String, dynamic>> readMetadata({required String filePath}) async {
+Future<Map<String, dynamic>> readMetadata(Chapter chapter) async {
 //     {
 //     "format": {
 //         "duration": "1329.945011",
@@ -35,7 +36,7 @@ try {
     'format=duration:format_tags',
     '-of',
     'json',
-    filePath,
+    chapter.filePath,
   ]);
 
   Map<String, dynamic> metaTags =

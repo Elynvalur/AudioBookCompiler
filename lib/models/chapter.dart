@@ -5,6 +5,7 @@ class Chapter {
   Chapter(this.filePath);
 
   final String filePath;
+  late final String? initialTitle;
   String? title;
   int? tracknumber;
   Duration? duration;

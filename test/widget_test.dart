@@ -1,6 +1,7 @@
 import 'package:macos_ui/macos_ui.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:audio_book_compiler/chapter_entry.dart';
 import 'package:audio_book_compiler/filelist_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,5 +45,14 @@ void main() {
     await pumpApp(tester);
 
     expect(tester.takeException(), isNull);
+  });
+
+  test('Dauer formatieren', () {
+    expect(formatDuration(null), '–');
+    expect(formatDuration(const Duration(seconds: 65)), '1:05');
+    expect(
+      formatDuration(const Duration(hours: 1, minutes: 2, seconds: 3)),
+      '1:02:03',
+    );
   });
 }
