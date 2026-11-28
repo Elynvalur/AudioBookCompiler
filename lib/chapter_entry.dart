@@ -114,34 +114,6 @@ class _ChapterEntryState extends State<ChapterEntry> {
                           style: textStyleChapterName,
                           overflow: TextOverflow.ellipsis,
                         ),
-                  // _editTitle
-                  //     ? MacosTextField.borderless(
-                  //         controller: _chapterTitleController,
-                  //         autofocus: true,
-                  //         style: textStyleEditing,
-                  //         onSubmitted: (value) => setState(() {
-                  //           widget.chapter.title = value;
-                  //           _editTitle = false;
-                  //         }),
-                  //       ) :
-                  //     GestureDetector(
-                  //       onDoubleTap: () => setState(() {
-                  //         _chapterTitleController.text =
-                  //               widget.chapter.title ?? '';
-                  //           _editTitle = true;
-                  //       }),
-                  //         onLongPress: () => setState(() {
-                  //           _chapterTitleController.text =
-                  //               widget.chapter.title ?? '';
-                  //           _editTitle = true;
-                  //         }),
-                  //         child: Text(
-                  //           widget.chapter.title ?? '',
-                  //           softWrap: false,
-                  //           style: textStyleChapterName,
-                  //           overflow: TextOverflow.ellipsis,
-                  //         ),
-                  //       ),
                   Text(
                     _hovering
                         ? widget.chapter.filePath.split('/').last
