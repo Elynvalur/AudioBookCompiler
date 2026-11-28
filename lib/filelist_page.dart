@@ -5,6 +5,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:macos_ui/macos_ui.dart';
 
 import 'models/chapter.dart';
@@ -24,6 +25,9 @@ class FileListAlternativePage extends StatefulWidget {
 class _FileListAlternativePageState extends State<FileListAlternativePage> {
   bool _draggingCoverArea = false;
   bool _draggingChapterListArea = false;
+
+  final Set<Chapter> _selected = {};
+
   Chapter? _highlightedChapter;
   Chapter? _editingChapter;
 
@@ -343,13 +347,28 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                   .map(
                     (e) => GestureDetector(
                       key: ObjectKey(e),
-                      onTap: () => setState(() {_highlightedChapter = e; _editingChapter = null;}),
+                      onTap: () {
+                        final keys = HardwareKeyboard.instance;
+
+                        if (keys.isMetaPressed) {
+                          _selected.add(e);
+                        } else {
+                          _selected.clear();
+                          _selected.add(e);
+                        }
+                          setState(() {
+                            _highlightedChapter = e;
+                            _editingChapter = null;
+                          });
+                        }
+                      ,
                       onSecondaryTap: () => setState(() {
                         _highlightedChapter = e;
-                        _editingChapter = e;}),
+                        _editingChapter = e;
+                      }),
                       child: ChapterEntry(
                         chapter: e,
-                        highlighted: identical(_highlightedChapter, e),
+                        highlighted: _selected.contains(e),
                         editMode: identical(_editingChapter, e),
                         onEditDone: (_) =>
                             setState(() => _editingChapter = null),
