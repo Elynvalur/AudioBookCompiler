@@ -33,11 +33,29 @@ class ChapterEntry extends StatefulWidget {
 class _ChapterEntryState extends State<ChapterEntry> {
   bool _hovering = false;
   final TextEditingController _chapterTitleController = TextEditingController();
+  final FocusNode _textboxFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _textboxFocus.dispose();
+    super.dispose();
+  }
 
   bool _isEdited() {
     return widget.chapter.title != widget.chapter.initialTitle;
   }
 
+  @override
+  void didUpdateWidget(ChapterEntry oldWidget){
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.editMode && !oldWidget.editMode) {
+      _chapterTitleController.text = widget.chapter.title ?? '';
+    
+      WidgetsBinding.instance.addPostFrameCallback((_) => _textboxFocus.requestFocus());
+    }
+  }
+  
   @override
   Widget build(BuildContext context) {
     final duration = widget.chapter.duration;
@@ -101,7 +119,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                           controller: _chapterTitleController,
                           padding: EdgeInsets.all(0),
                           placeholder: 'Chapter Title',
-                          autofocus: true,
+                          focusNode: _textboxFocus,
                           style: textStyleEditing,
                           onSubmitted: (value) => setState(() {
                             widget.chapter.title = value;

@@ -27,9 +27,15 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   bool _draggingChapterListArea = false;
 
   final Set<Chapter> _selected = {};
-
-  Chapter? _highlightedChapter;
   Chapter? _editingChapter;
+
+  final FocusNode _listFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _listFocus.dispose();
+    super.dispose();
+  }
 
   final ScrollController _sc = ScrollController();
   final List<Chapter> _chapterFiles = [];
@@ -337,45 +343,96 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                   ? Text('Drag Chapter Files here')
                   : Text(l10n.emptyHint),
             )
-          : ReorderableListView(
-              // controller: scrollController,
-              onReorderItem: (_, _) {},
-              buildDefaultDragHandles: true,
+          : CallbackShortcuts(
+              bindings: {
+                // Select all entries
+                const SingleActivator(
+                  LogicalKeyboardKey.keyA,
+                  meta: true,
+                ): () => setState(() {
+                  if (_editingChapter == null) {
+                    _selected.clear();
+                    _selected.addAll(_chapterFiles);
+                  }
+                }),
+                // Deselect all entries
+                const SingleActivator(
+                  LogicalKeyboardKey.keyA,
+                  meta: true,
+                  shift: true,
+                ): () {
+                  if (_editingChapter == null) {
+                    setState(() => _selected.clear());
+                  }
+                },
+                // Rename selected entrie
+                if (_editingChapter == null)
+                  const SingleActivator(LogicalKeyboardKey.enter): () {
+                    if (_selected.isNotEmpty) {
+                      setState(() => _editingChapter = _selected.first);
+                    }
+                  },
+              },
+              child: Focus(
+                focusNode: _listFocus,
+                autofocus: true,
+                child: ReorderableListView(
+                  // controller: scrollController,
+                  onReorderItem: (_, _) {},
+                  buildDefaultDragHandles: true,
 
-              padding: EdgeInsets.all(4),
-              children: _chapterFiles
-                  .map(
-                    (e) => GestureDetector(
-                      key: ObjectKey(e),
-                      onTap: () {
-                        final keys = HardwareKeyboard.instance;
+                  padding: EdgeInsets.all(4),
+                  children: _chapterFiles
+                      .map(
+                        (e) => GestureDetector(
+                          key: ObjectKey(e),
+                          onTap: () {
+                            final keys = HardwareKeyboard.instance;
 
-                        if (keys.isMetaPressed) {
-                          _selected.add(e);
-                        } else {
-                          _selected.clear();
-                          _selected.add(e);
-                        }
-                          setState(() {
-                            _highlightedChapter = e;
-                            _editingChapter = null;
-                          });
-                        }
-                      ,
-                      onSecondaryTap: () => setState(() {
-                        _highlightedChapter = e;
-                        _editingChapter = e;
-                      }),
-                      child: ChapterEntry(
-                        chapter: e,
-                        highlighted: _selected.contains(e),
-                        editMode: identical(_editingChapter, e),
-                        onEditDone: (_) =>
-                            setState(() => _editingChapter = null),
-                      ),
-                    ),
-                  )
-                  .toList(),
+                            _listFocus.requestFocus();
+
+                            if (!keys.isMetaPressed) {
+                              _selected.clear();
+                            }
+                            setState(() {
+                              if (_selected.contains(e)) {
+                                _selected.remove(e);
+                              } else {
+                                _selected.add(e);
+                              }
+
+                              _editingChapter = null;
+                            });
+                          },
+                          onDoubleTap: () {
+                            _listFocus.requestFocus();
+                            setState(() {
+                              _selected.clear();
+                              _selected.add(e);
+                              _editingChapter = e;
+                            });
+                          },
+                          child: ChapterEntry(
+                            chapter: e,
+                            highlighted: _selected.contains(e),
+                            editMode: identical(_editingChapter, e),
+                            onEditDone: (_) {
+
+                              setState(() {
+                              _editingChapter = _selected
+                                  .skipWhile((c) => c != _editingChapter)
+                                  .skip(1)
+                                  .firstOrNull;});
+
+                              // if (_editingChapter == null) {
+                                _listFocus.requestFocus();
+                            },
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
             ),
     );
   }
