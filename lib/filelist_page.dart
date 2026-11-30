@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:macos_ui/macos_ui.dart';
+import 'package:super_context_menu/super_context_menu.dart';
 
 import 'models/chapter.dart';
 import 'ffprobe.dart';
