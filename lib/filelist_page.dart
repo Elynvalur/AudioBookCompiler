@@ -38,6 +38,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   }
 
   final ScrollController _sc = ScrollController();
+  final ScrollController _scChapters = ScrollController();
   final List<Chapter> _chapterFiles = [];
 
   ({String path, Size? size})? _cover;
@@ -92,6 +93,18 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
+  Future<void> _scrollToChapter(Chapter c) async {
+    final i = _chapterFiles.indexOf(c);
+
+    // FIXME: at the end of the scroll list, ugly scroll animation
+    // FIXME: calulate height of the list elements.
+    return await _scChapters.animateTo(
+      i * 45,
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.linear,
+    );
+  }
+
   Widget _buildMetaDataArea() {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -107,9 +120,9 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                 controller: _sc,
                 clipBehavior: Clip.antiAlias,
                 child: Container(
-                  color: Colors.red.withValues(alpha: .3),
-                  // clipBehavior: Clip.antiAlias,
-                  child: Text('--'),
+                  // color: Colors.red.withValues(alpha: .3),
+                  // // clipBehavior: Clip.antiAlias,
+                  // child: Text('--'),
                   // child: (_metaTags == null)
                   //     ? Text('--')
                   //     : Table(
@@ -129,11 +142,11 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
             ),
           ),
         ),
-        PushButton(
-          controlSize: ControlSize.large,
-          child: Text('Refresh'),
-          onPressed: () => setState(() => {}),
-        ),
+        // PushButton(
+        //   controlSize: ControlSize.large,
+        //   child: Text('Refresh'),
+        //   onPressed: () => setState(() => {}),
+        // ),
       ],
     );
   }
@@ -367,9 +380,13 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                 },
                 // Rename selected entrie
                 if (_editingChapter == null)
-                  const SingleActivator(LogicalKeyboardKey.enter): () {
+                  const SingleActivator(LogicalKeyboardKey.enter): () async {
                     if (_selected.isNotEmpty) {
-                      setState(() => _editingChapter = _selected.first);
+                      await _scrollToChapter(_selected.first);
+
+                      setState(() {
+                        _editingChapter = _selected.first;
+                      });
                     }
                   },
               },
@@ -378,6 +395,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                 autofocus: true,
                 child: ReorderableListView(
                   // controller: scrollController,
+                  scrollController: _scChapters,
                   onReorderItem: (_, _) {},
                   buildDefaultDragHandles: true,
 
@@ -404,7 +422,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                               _editingChapter = null;
                             });
                           },
-                          onDoubleTap: () {
+                          onLongPress: () {
                             _listFocus.requestFocus();
                             setState(() {
                               _selected.clear();
@@ -416,16 +434,20 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             chapter: e,
                             highlighted: _selected.contains(e),
                             editMode: identical(_editingChapter, e),
-                            onEditDone: (_) {
-
-                              setState(() {
-                              _editingChapter = _selected
-                                  .skipWhile((c) => c != _editingChapter)
+                            onEditDone: (_) async {
+                              final next = _selected
+                                  .skipWhile((c) => c != e)
                                   .skip(1)
-                                  .firstOrNull;});
+                                  .firstOrNull;
 
-                              // if (_editingChapter == null) {
-                                _listFocus.requestFocus();
+                              if (next != null) {
+                                await _scrollToChapter(next);
+                                if (!mounted) return;
+                                _editingChapter = _selected.first;
+                              }
+
+                              setState(() => _editingChapter = next);
+                              _listFocus.requestFocus();
                             },
                           ),
                         ),
