@@ -1,6 +1,7 @@
 import 'models/chapter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:macos_ui/macos_ui.dart';
+import 'package:super_context_menu/super_context_menu.dart';
 
 String formatDuration(Duration? d) {
   if (d == null) return '–';
@@ -17,7 +18,9 @@ class ChapterEntry extends StatefulWidget {
     required this.chapter,
     this.highlighted = false,
     this.editMode = false,
-    this.onEditDone
+    this.onEditDone,
+    this.onContextMenu,
+    this.onRenameCall
   });
 
   final Chapter chapter;
@@ -25,6 +28,8 @@ class ChapterEntry extends StatefulWidget {
   final bool editMode;
 
   final void Function(String newTitle)? onEditDone;
+  final void Function()? onContextMenu;
+  final void Function()? onRenameCall;
 
   @override
   State<ChapterEntry> createState() => _ChapterEntryState();
@@ -89,73 +94,88 @@ class _ChapterEntryState extends State<ChapterEntry> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        padding: EdgeInsets.fromLTRB(0, 5, 5, 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: widget.highlighted
-              ? MacosColors.tickBackgroundColor
-              : MacosColors.transparent,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              alignment: Alignment.center,
-              child: Text(
-                // FIXME: Change to Listnumber, not the actual tracknumber stored in the meta data
-                widget.chapter.tracknumber.toString(),
-                style: textStyleChapterNumber,
+      child: ContextMenuWidget(
+        contextMenuIsAllowed: (_) => !widget.editMode,
+        menuProvider: (_) { 
+          widget.onContextMenu?.call();
+          return Menu(
+            children: [
+              MenuAction(
+                title: 'Rename',
+                callback: () => setState(() {
+                  widget.onRenameCall?.call();
+                }))
+            ]
+          );
+         },
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          padding: EdgeInsets.fromLTRB(0, 5, 5, 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: widget.highlighted
+                ? MacosColors.tickBackgroundColor
+                : MacosColors.transparent,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                alignment: Alignment.center,
+                child: Text(
+                  // FIXME: Change to Listnumber, not the actual tracknumber stored in the meta data
+                  widget.chapter.tracknumber.toString(),
+                  style: textStyleChapterNumber,
+                ),
               ),
-            ),
-            Expanded(
-              child: Column(
-                spacing: 2,
+              Expanded(
+                child: Column(
+                  spacing: 2,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    editMode
+                        ? MacosTextField.borderless(
+                            controller: _chapterTitleController,
+                            padding: EdgeInsets.all(0),
+                            placeholder: 'Chapter Title',
+                            focusNode: _textboxFocus,
+                            style: textStyleEditing,
+                            onSubmitted: (value) => setState(() {
+                              widget.chapter.title = value;
+                              widget.onEditDone?.call(value);
+                            }),
+                          )
+                        : Text(
+                            widget.chapter.title ?? '',
+                            softWrap: false,
+                            style: textStyleChapterName,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                    Text(
+                      _hovering
+                          ? widget.chapter.filePath.split('/').last
+                          : widget.chapter.filePath,
+                      softWrap: false,
+                      style: textStyleFilePath,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12),
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  editMode
-                      ? MacosTextField.borderless(
-                          controller: _chapterTitleController,
-                          padding: EdgeInsets.all(0),
-                          placeholder: 'Chapter Title',
-                          focusNode: _textboxFocus,
-                          style: textStyleEditing,
-                          onSubmitted: (value) => setState(() {
-                            widget.chapter.title = value;
-                            widget.onEditDone?.call(value);
-                          }),
-                        )
-                      : Text(
-                          widget.chapter.title ?? '',
-                          softWrap: false,
-                          style: textStyleChapterName,
-                          overflow: TextOverflow.ellipsis,
-                        ),
                   Text(
-                    _hovering
-                        ? widget.chapter.filePath.split('/').last
-                        : widget.chapter.filePath,
-                    softWrap: false,
-                    style: textStyleFilePath,
-                    overflow: TextOverflow.ellipsis,
+                    formatDuration(duration),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
+                  //Text('01:34:32', style: TextStyle(fontSize: 12)),
                 ],
               ),
-            ),
-            SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  formatDuration(duration),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-                //Text('01:34:32', style: TextStyle(fontSize: 12)),
-              ],
-            ),
-            SizedBox(width: 50),
-          ],
+              SizedBox(width: 50),
+            ],
+          ),
         ),
       ),
     );

@@ -423,6 +423,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                               _editingChapter = null;
                             });
                           },
+
                           onLongPress: () {
                             _listFocus.requestFocus();
                             setState(() {
@@ -435,6 +436,18 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             chapter: e,
                             highlighted: _selected.contains(e),
                             editMode: identical(_editingChapter, e),
+                            onRenameCall: () {
+                              setState(() => _editingChapter = _selected.first);
+                            },
+                            onContextMenu: () {
+                              if (!_selected.contains(e)) {
+                                setState(
+                                  () => _selected
+                                    ..clear()
+                                    ..add(e),
+                                );
+                              }
+                            },
                             onEditDone: (_) async {
                               final next = _selected
                                   .skipWhile((c) => c != e)
