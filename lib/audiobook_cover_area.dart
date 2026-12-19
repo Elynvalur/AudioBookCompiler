@@ -24,11 +24,6 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
 
   @override
   Widget build(BuildContext context) {
-    final typography = MacosTheme.of(context).typography;
-    final grayColor = typography.body.copyWith(
-      color: MacosColors.systemGrayColor,
-    );
-
     final l10n = AppLocalizations.of(context)!;
 
     return Expanded(
@@ -57,7 +52,9 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: (cov == null)
-                      ? null
+                      ? _draggingCoverArea
+                            ? Text(l10n.coverDropHint)
+                            : Text(l10n.noCoverHint)
                       : Stack(
                           children: [
                             Image.memory(cov.bytes),
