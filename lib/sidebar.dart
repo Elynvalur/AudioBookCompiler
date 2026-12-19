@@ -5,6 +5,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'l10n/app_localizations.dart';
 import 'models/cover.dart';
 import 'title_area.dart';
+import 'metadata_table.dart';
 
 import 'utils.dart';
 
@@ -49,48 +50,7 @@ class _SidebarAreaState extends State<SidebarArea> {
           TitleArea(),
           Expanded(child: _dropAudiobookCoverArea()),
           Divider(),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: 300),
-            child: MacosScrollbar(
-              controller: _sc,
-              child: SingleChildScrollView(
-                controller: _sc,
-                clipBehavior: Clip.antiAlias,
-                child: Container(
-                  //decoration: BoxDecoration(border: Border.all()),
-                  padding: EdgeInsets.all(8),
-                  // clipBehavior: Clip.antiAlias,
-                  child: Table(
-                    columnWidths: const {
-                      0: IntrinsicColumnWidth(flex: .5),
-                      1: FlexColumnWidth(),
-                    },
-                    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                    //border: TableBorder.all(borderRadius: BorderRadius.all(Radius.circular(8))),
-                    children: [
-                      TableRow(
-                        children: [Text('Title'), MacosTextField.borderless()],
-                      ),
-                      TableRow(
-                        children: [Text('Author'), MacosTextField.borderless()],
-                      ),
-                      TableRow(
-                        children: [Text('Genre'), MacosTextField.borderless()],
-                      ),
-                      TableRow(
-                        children: [Text('Tracks'), MacosTextField.borderless()],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // PushButton(
-          //   controlSize: ControlSize.large,
-          //   child: Text('Refresh'),
-          //   onPressed: () => setState(() => {}),
-          // ),
+          MetadataTable()
         ],
       ),
     );
@@ -188,10 +148,3 @@ class _SidebarAreaState extends State<SidebarArea> {
     return _buildSidebarArea();
   }
 }
-
-
-// Title Area
-
-// Drop
-
-// MetadataArea
