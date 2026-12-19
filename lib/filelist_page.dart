@@ -22,28 +22,30 @@ class FileListAlternativePage extends StatefulWidget {
 
 class _FileListAlternativePageState extends State<FileListAlternativePage> {
   final Set<Chapter> _selected = {};
+  final ScrollController _scChapters = ScrollController();
+  final List<Chapter> _chapterFiles = [];
+  final ValueNotifier<Cover?> _cover = ValueNotifier(null);
+  final FocusNode _listFocus = FocusNode();
 
   bool _draggingChapterListArea = false;
   Chapter? _editingChapter;
 
-  Future<Cover>? _cover;
-
-  final FocusNode _listFocus = FocusNode();
-
   @override
   void dispose() {
+    _cover.dispose();
     _listFocus.dispose();
     super.dispose();
   }
-
-  final ScrollController _scChapters = ScrollController();
-  final List<Chapter> _chapterFiles = [];
 
   Set<String> get _chapterAlbums => _chapterFiles
       .map((c) => c.album)
       .whereType<String>()
       .where((t) => t.isNotEmpty)
       .toSet();
+
+    Future<void> _loadCoverFromChapterMetaData(Chapter chapter) async {
+    _cover.value = await Cover.fromMetaData(chapter);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,17 +66,16 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
         ),
         children: [
           ResizablePane.noScrollBar(
-          minSize: 200,
-          resizableSide: ResizableSide.right,
-          startSize: 250,
-          maxSize: 350,
-          child: SidebarArea(cover: _cover),
-        ),
+            minSize: 200,
+            resizableSide: ResizableSide.right,
+            startSize: 250,
+            maxSize: 350,
+            child: SidebarArea(coverValueNotifier: _cover),
+          ),
           ContentArea(
             builder: (_, scrollController) {
               return Column(
                 children: [
-                  
                   Expanded(child: _buildAudioListArea()),
                   _buildBottomBar(),
                 ],
@@ -283,7 +284,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                               setState(() => _editingChapter = _selected.first);
                             },
                             onFetchCoverMenuItemCall: () => setState(() {
-                              _cover = Cover.fromMetaData(e);
+                              _loadCoverFromChapterMetaData(e);
                             }),
                             onContextMenu: () {
                               if (!_selected.contains(e)) {
