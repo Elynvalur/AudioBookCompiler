@@ -112,6 +112,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rename => 'Rename';
 
   @override
+  String get applyMetaData => 'Apply metadata';
+
+  @override
   String get showInFinder => 'Show in Finder';
 
   @override

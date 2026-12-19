@@ -34,6 +34,7 @@
   "addFolder": "Ordner hinzufügen",
   "addFolderMenu": "Ordner hinzufügen…",
   "rename": "Umbenennen",
+  "applyMetaData": "Metadaten übernehmen",
   "showInFinder": "Im Finder zeigen",
   "removeCount": "{count} Einträge entfernen",
   "@removeCount": {

@@ -1,3 +1,5 @@
+import 'package:audio_book_compiler/l10n/app_localizations.dart';
+
 import 'models/chapter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:macos_ui/macos_ui.dart';
@@ -20,7 +22,8 @@ class ChapterEntry extends StatefulWidget {
     this.editMode = false,
     this.onEditDone,
     this.onContextMenu,
-    this.onRenameCall
+    this.onRenameCall,
+    this.onFetchCoverMenuItemCall,
   });
 
   final Chapter chapter;
@@ -30,6 +33,7 @@ class ChapterEntry extends StatefulWidget {
   final void Function(String newTitle)? onEditDone;
   final void Function()? onContextMenu;
   final void Function()? onRenameCall;
+  final void Function()? onFetchCoverMenuItemCall;
 
   @override
   State<ChapterEntry> createState() => _ChapterEntryState();
@@ -51,19 +55,39 @@ class _ChapterEntryState extends State<ChapterEntry> {
   }
 
   @override
-  void didUpdateWidget(ChapterEntry oldWidget){
+  void didUpdateWidget(ChapterEntry oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (widget.editMode && !oldWidget.editMode) {
       _chapterTitleController.text = widget.chapter.title ?? '';
-    
-      WidgetsBinding.instance.addPostFrameCallback((_) => _textboxFocus.requestFocus());
+
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _textboxFocus.requestFocus(),
+      );
     }
   }
-  
+
+  static const textStyleChapterNumber = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: MacosColors.controlTextColor,
+  );
+
+  static const textStyleEditing = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: MacosColors.appleRed,
+  );
+
+  static const textStyleFilePath = TextStyle(
+    fontSize: 12,
+    color: MacosColors.textBackgroundColor,
+  );
+
   @override
   Widget build(BuildContext context) {
     final duration = widget.chapter.duration;
+    final l10n = AppLocalizations.of(context)!;
     bool editMode = widget.editMode;
 
     final textStyleChapterName = TextStyle(
@@ -74,21 +98,77 @@ class _ChapterEntryState extends State<ChapterEntry> {
           : MacosColors.controlTextColor,
     );
 
-    final textStyleChapterNumber = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: MacosColors.controlTextColor,
-    );
+    Widget cont = AnimatedContainer(
+      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.fromLTRB(0, 5, 5, 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: widget.highlighted
+            ? MacosColors.tickBackgroundColor
+            : MacosColors.transparent,
+      ),
+      duration: Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
 
-    final textStyleEditing = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: MacosColors.appleRed,
-    );
-
-    final textStyleFilePath = TextStyle(
-      fontSize: 12,
-      color: MacosColors.textBackgroundColor,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            alignment: Alignment.center,
+            child: Text(
+              // FIXME: Change to Listnumber, not the actual tracknumber stored in the meta data
+              widget.chapter.tracknumber.toString(),
+              style: textStyleChapterNumber,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              spacing: 2,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                editMode
+                    ? MacosTextField.borderless(
+                        controller: _chapterTitleController,
+                        padding: EdgeInsets.all(0),
+                        placeholder: 'Chapter Title',
+                        focusNode: _textboxFocus,
+                        style: textStyleEditing,
+                        onSubmitted: (value) => setState(() {
+                          widget.chapter.title = value;
+                          widget.onEditDone?.call(value);
+                        }),
+                      )
+                    : Text(
+                        widget.chapter.title ?? '',
+                        softWrap: false,
+                        style: textStyleChapterName,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                Text(
+                  _hovering
+                      ? widget.chapter.filePath.split('/').last
+                      : widget.chapter.filePath,
+                  softWrap: false,
+                  style: textStyleFilePath,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                formatDuration(duration),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+              //Text('01:34:32', style: TextStyle(fontSize: 12)),
+            ],
+          ),
+          SizedBox(width: 50),
+        ],
+      ),
     );
 
     return MouseRegion(
@@ -96,87 +176,25 @@ class _ChapterEntryState extends State<ChapterEntry> {
       onExit: (_) => setState(() => _hovering = false),
       child: ContextMenuWidget(
         contextMenuIsAllowed: (_) => !widget.editMode,
-        menuProvider: (_) { 
+        menuProvider: (_) {
           widget.onContextMenu?.call();
           return Menu(
             children: [
               MenuAction(
-                title: 'Rename',
+                title: l10n.rename,
                 callback: () => setState(() {
                   widget.onRenameCall?.call();
-                }))
-            ]
-          );
-         },
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          padding: EdgeInsets.fromLTRB(0, 5, 5, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: widget.highlighted
-                ? MacosColors.tickBackgroundColor
-                : MacosColors.transparent,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                alignment: Alignment.center,
-                child: Text(
-                  // FIXME: Change to Listnumber, not the actual tracknumber stored in the meta data
-                  widget.chapter.tracknumber.toString(),
-                  style: textStyleChapterNumber,
-                ),
+                }),
               ),
-              Expanded(
-                child: Column(
-                  spacing: 2,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    editMode
-                        ? MacosTextField.borderless(
-                            controller: _chapterTitleController,
-                            padding: EdgeInsets.all(0),
-                            placeholder: 'Chapter Title',
-                            focusNode: _textboxFocus,
-                            style: textStyleEditing,
-                            onSubmitted: (value) => setState(() {
-                              widget.chapter.title = value;
-                              widget.onEditDone?.call(value);
-                            }),
-                          )
-                        : Text(
-                            widget.chapter.title ?? '',
-                            softWrap: false,
-                            style: textStyleChapterName,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                    Text(
-                      _hovering
-                          ? widget.chapter.filePath.split('/').last
-                          : widget.chapter.filePath,
-                      softWrap: false,
-                      style: textStyleFilePath,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
+              MenuAction(
+                title: 'Fetch Cover',
+                callback: () => widget.onFetchCoverMenuItemCall?.call(),
               ),
-              SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    formatDuration(duration),
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                  ),
-                  //Text('01:34:32', style: TextStyle(fontSize: 12)),
-                ],
-              ),
-              SizedBox(width: 50),
+              MenuAction(title: l10n.applyMetaData, callback: () {}),
             ],
-          ),
-        ),
+          );
+        },
+        child: cont,
       ),
     );
   }

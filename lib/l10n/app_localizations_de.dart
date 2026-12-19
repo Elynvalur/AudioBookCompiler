@@ -112,6 +112,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rename => 'Umbenennen';
 
   @override
+  String get applyMetaData => 'Metadaten übernehmen';
+
+  @override
   String get showInFinder => 'Im Finder zeigen';
 
   @override

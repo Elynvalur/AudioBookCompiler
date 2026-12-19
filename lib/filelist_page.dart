@@ -1,16 +1,15 @@
-import 'dart:io';
-
 import 'package:audio_book_compiler/chapter_entry.dart';
+import 'package:audio_book_compiler/title_area.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:macos_ui/macos_ui.dart';
-import 'package:super_context_menu/super_context_menu.dart';
 
 import 'models/chapter.dart';
-import 'ffprobe.dart';
+import 'models/cover.dart';
+
 import 'l10n/app_localizations.dart';
 
 bool _hasExtension(String path, XTypeGroup types) =>
@@ -29,6 +28,8 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
 
   final Set<Chapter> _selected = {};
   Chapter? _editingChapter;
+  bool _editingTitle = false;
+  String? _audiobookTitle;
 
   final FocusNode _listFocus = FocusNode();
 
@@ -42,7 +43,13 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   final ScrollController _scChapters = ScrollController();
   final List<Chapter> _chapterFiles = [];
 
-  ({String path, Size? size})? _cover;
+  Set<String> get _chapterAlbums => _chapterFiles
+      .map((c) => c.album)
+      .whereType<String>()
+      .where((t) => t.isNotEmpty)
+      .toSet();
+
+  Future<Cover>? _cover;
 
   final XTypeGroup _coverFileTypes = XTypeGroup(
     label: 'images',
@@ -107,48 +114,57 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   }
 
   Widget _buildMetaDataArea() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _dropAudiobookCoverArea(),
-        Flexible(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-
+    return Container(
+      padding: EdgeInsets.fromLTRB(10, 15, 10, 15),
+      child: Column(
+        children: [
+          TitleArea(),
+          Expanded(child: _dropAudiobookCoverArea()),
+          Divider(),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: 300),
             child: MacosScrollbar(
               controller: _sc,
               child: SingleChildScrollView(
                 controller: _sc,
                 clipBehavior: Clip.antiAlias,
                 child: Container(
-                  // color: Colors.red.withValues(alpha: .3),
-                  // // clipBehavior: Clip.antiAlias,
-                  // child: Text('--'),
-                  // child: (_metaTags == null)
-                  //     ? Text('--')
-                  //     : Table(
-                  //         columnWidths: const {
-                  //           0: IntrinsicColumnWidth(),
-                  //           1: FlexColumnWidth(),
-                  //         },
-                  //         defaultVerticalAlignment:
-                  //             TableCellVerticalAlignment.middle,
-                  //         children: (_metaTags!['format']['tags']! as Map)
-                  //             .entries
-                  //             .map((e) => _detailRow(name: e.key))
-                  //             .toList(),
-                  //       ),
+                  //decoration: BoxDecoration(border: Border.all()),
+                  padding: EdgeInsets.all(8),
+                  // clipBehavior: Clip.antiAlias,
+                  child: Table(
+                    columnWidths: const {
+                      0: IntrinsicColumnWidth(flex: .5),
+                      1: FlexColumnWidth(),
+                    },
+                    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                    //border: TableBorder.all(borderRadius: BorderRadius.all(Radius.circular(8))),
+                    children: [
+                      TableRow(
+                        children: [Text('Title'), MacosTextField.borderless()],
+                      ),
+                      TableRow(
+                        children: [Text('Author'), MacosTextField.borderless()],
+                      ),
+                      TableRow(
+                        children: [Text('Genre'), MacosTextField.borderless()],
+                      ),
+                      TableRow(
+                        children: [Text('Tracks'), MacosTextField.borderless()],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        // PushButton(
-        //   controlSize: ControlSize.large,
-        //   child: Text('Refresh'),
-        //   onPressed: () => setState(() => {}),
-        // ),
-      ],
+          // PushButton(
+          //   controlSize: ControlSize.large,
+          //   child: Text('Refresh'),
+          //   onPressed: () => setState(() => {}),
+          // ),
+        ],
+      ),
     );
   }
 
@@ -161,7 +177,10 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     final l10n = AppLocalizations.of(context)!;
 
     return DropTarget(
-      child: Center(
+      child: Container(
+        padding: EdgeInsets.fromLTRB(10, 10, 10, 10),
+        alignment: AlignmentGeometry.center,
+        //decoration: BoxDecoration(border: BoxBorder.all()),
         child: SizedBox(
           width: 150,
           height: 150,
@@ -172,16 +191,38 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
             decoration: BoxDecoration(
               color: _draggingCoverArea
                   ? MacosColors.windowFrameColor
-                  : (_cover?.path == null)
+                  : (_cover == null)
                   ? MacosColors.systemGrayColor.withValues(alpha: 0.1)
                   : MacosColors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: (_cover == null)
-                ? _draggingCoverArea
+            child: FutureBuilder(
+              future: _cover,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return _draggingCoverArea
                       ? Text(l10n.coverDropHint)
-                      : Text(l10n.noCoverHint, style: grayColor)
-                : _buildCoverImage(),
+                      : Text(l10n.noCoverHint, style: grayColor);
+                } else {
+                  final cover = snapshot.data!;
+                  final size = cover.size;
+
+                  return Stack(
+                    children: [
+                      Image.memory(cover.bytes),
+                      if (size != null)
+                        Text(
+                          '${size.width.toInt()} × ${size.height.toInt()}',
+                          style: TextStyle(
+                            color: MacosColors.appleMagenta,
+                            backgroundColor: MacosColors.black,
+                          ),
+                        ),
+                    ],
+                  );
+                }
+              },
+            ),
           ),
         ),
       ),
@@ -204,40 +245,11 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
 
         if (validFiles.isNotEmpty) {
           // TODO: Add cover selector popup, if multiple covers are dropped.
-          _loadCover(path: validFiles.first.path);
+          setState(() {
+            _cover = Cover.fromPath(validFiles.first.path);
+          });
         }
       },
-    );
-  }
-
-  Future<void> _loadCover({required String path}) async {
-    final bytes = await File(path).readAsBytes();
-    final image = await decodeImageFromList(bytes);
-
-    //final size = Size(image.width.toDouble(), image.height.toDouble());
-
-    image.dispose();
-    if (!mounted) return;
-
-    setState(() {
-      _cover = (path: path, size: null);
-    });
-  }
-
-  Widget _buildCoverImage() {
-    final size = _cover!.size;
-    return Stack(
-      children: [
-        Image.file(File(_cover!.path)),
-        if (size != null)
-          Text(
-            '${size.width.toInt()} × ${size.height.toInt()}',
-            style: TextStyle(
-              color: MacosColors.appleMagenta,
-              backgroundColor: MacosColors.black,
-            ),
-          ),
-      ],
     );
   }
 
@@ -303,29 +315,15 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     // Loads the Metadata for all chapters in _chapterFiles where the duration is not null (= not maintained yet)
 
     for (final file in files) {
-      final Chapter chapter = Chapter(file.path);
+      final Chapter chapter = await Chapter.fromFfprobe(file.path);
 
-      chapter.tags = await readMetadata(chapter);
       if (!mounted) return;
 
-      try {
-        final d = double.parse(chapter.tags!['format']['duration']);
-        final duration = Duration(microseconds: (d * 1000000).round());
-        final title = (chapter.tags!['format']['tags']['title'] as String);
-        final tracknumber = int.parse(
-          (chapter.tags!['format']['tags']['track'] as String).split('/').first,
-        );
-
-        chapter.duration = duration;
-        chapter.tracknumber = tracknumber;
-        chapter.title = title;
-        chapter.initialTitle = title;
-      } catch (e) {
-        debugPrint(e.toString());
-      }
-
-      debugPrint('Adding chapter ${chapter.filePath}');
-      setState(() => _chapterFiles.add(chapter));
+      setState(() {
+        _chapterFiles.add(chapter);
+        // final album = chapter.album;
+        // if (album != null && album.isNotEmpty) _chapterTitles.add(album);
+      });
     }
     return;
   }
@@ -439,6 +437,9 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             onRenameCall: () {
                               setState(() => _editingChapter = _selected.first);
                             },
+                            onFetchCoverMenuItemCall: () => setState(() {
+                              _cover = Cover.fromMetaData(e);
+                            }),
                             onContextMenu: () {
                               if (!_selected.contains(e)) {
                                 setState(

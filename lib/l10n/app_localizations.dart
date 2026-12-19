@@ -302,6 +302,12 @@ abstract class AppLocalizations {
   /// **'Umbenennen'**
   String get rename;
 
+  /// No description provided for @applyMetaData.
+  ///
+  /// In de, this message translates to:
+  /// **'Metadaten übernehmen'**
+  String get applyMetaData;
+
   /// No description provided for @showInFinder.
   ///
   /// In de, this message translates to:

@@ -35,6 +35,7 @@
   "addFolder": "Add folder",
   "addFolderMenu": "Add Folder…",
   "rename": "Rename",
+  "applyMetaData": "Apply metadata",
   "showInFinder": "Show in Finder",
   "removeCount": "Remove {count} Items",
   "undoMenu": "Undo",
