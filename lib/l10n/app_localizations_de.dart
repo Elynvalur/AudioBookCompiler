@@ -118,6 +118,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showInFinder => 'Im Finder zeigen';
 
   @override
+  String get newProject => 'Neues Projekt';
+
+  @override
+  String get newAudioBook => 'Neues Hörbuch';
+
+  @override
   String removeCount(int count) {
     return '$count Einträge entfernen';
   }

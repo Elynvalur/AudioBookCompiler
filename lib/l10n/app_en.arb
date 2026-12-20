@@ -17,6 +17,8 @@
   "skipBack": "Skip back",
   "skipForward": "Skip forward",
   "newProjectMenu": "New Project",
+  "newProject": "New Project",
+  "newAudioBook": "New Audiobook",
   "openProjectMenu": "Open Project…",
   "recentMenu": "Open Recent",
   "clearRecentMenu": "Clear Menu",

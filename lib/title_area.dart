@@ -1,5 +1,6 @@
 import 'package:macos_ui/macos_ui.dart';
 import 'package:flutter/cupertino.dart';
+import 'l10n/app_localizations.dart';
 
 class TitleArea extends StatefulWidget {
   const TitleArea({super.key});
@@ -10,6 +11,14 @@ class TitleArea extends StatefulWidget {
 
 class _TitleAreaState extends State<TitleArea> {
   static const TextStyle titleTextStyle = TextStyle(
+    color: MacosColors.black,
+    fontWeight: FontWeight.bold,
+    fontSize: 16,
+  );
+
+  static const TextStyle titleEditingTextStyle = TextStyle(
+    color: MacosColors.black,
+    backgroundColor: CupertinoColors.inactiveGray,
     fontWeight: FontWeight.bold,
     fontSize: 16,
   );
@@ -17,10 +26,37 @@ class _TitleAreaState extends State<TitleArea> {
   bool _editingTitle = false;
   String? _audiobookTitle;
 
-  final FocusNode _titleFocus = FocusNode();
+  final FocusNode titleEditFocusNode = FocusNode();
+  final TextEditingController textEditingController = TextEditingController();
+
+  @override
+  void dispose() {
+    textEditingController.dispose();
+    titleEditFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _submitNewTitle(TextEditingController textEditingController) {
+    String newTitle = textEditingController.value.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+    setState(() {
+      if (newTitle.isNotEmpty) {
+        _audiobookTitle = newTitle;
+      } else {
+        _audiobookTitle = null;
+      }
+
+      _editingTitle = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    textEditingController.value = TextEditingValue(
+      text: _audiobookTitle ?? l10n.newAudioBook,
+    );
+
     return Container(
       alignment: AlignmentGeometry.center,
 
@@ -28,49 +64,27 @@ class _TitleAreaState extends State<TitleArea> {
       child: GestureDetector(
         onTap: () => setState(() {
           _editingTitle = true;
-          _titleFocus.requestFocus();
+          titleEditFocusNode.requestFocus();
         }),
         child: _editingTitle
-            ? textField2()
-            // ? MacosTextField.borderless(
-            //     focusNode: _titleFocus,
-            //     placeholder: _audiobookTitle,
-            //     onSubmitted: (value) => setState(() {
-            //       _audiobookTitle = value;
-            //       _editingTitle = false;
-            //     }),
-            //     textAlign: TextAlign.center,
-            //     style: titleTextStyle,
-            //   )
+            ? EditableText(
+                controller: textEditingController,
+                onSubmitted: (_) => _submitNewTitle(textEditingController),
+                onTapOutside: (_) => _submitNewTitle(textEditingController),
+                showCursor: true,
+                maxLines: 5,
+                textAlign: TextAlign.center,
+                focusNode: titleEditFocusNode,
+                style: _editingTitle ? titleEditingTextStyle : titleTextStyle,
+                cursorColor: const Color.fromARGB(173, 8, 8, 254),
+                backgroundCursorColor: CupertinoColors.inactiveGray,
+              )
             : Text(
-                _audiobookTitle ?? 'New Audiobook',
+                _audiobookTitle ?? l10n.newAudioBook,
                 style: titleTextStyle,
                 textAlign: TextAlign.center,
               ),
       ),
     );
   }
-}
-
-Widget textField2() {
-  final TextEditingController tec = TextEditingController(text: 'Hello World');
-  final FocusNode focusNode = FocusNode();
-
-  final TextStyle titleTextStyle = TextStyle(
-    color: MacosColors.black,
-    fontWeight: FontWeight.bold,
-    fontSize: 16,
-  );
-
-  final et = EditableText(
-    controller: tec,
-    showCursor: true,
-    textAlign: TextAlign.center,
-    focusNode: focusNode,
-    style: titleTextStyle,
-    cursorColor: MacosColors.transparent,
-    backgroundCursorColor: const Color.fromARGB(173, 8, 8, 254),
-  );
-
-  return et;
 }

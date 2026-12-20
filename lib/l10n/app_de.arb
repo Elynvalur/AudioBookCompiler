@@ -36,6 +36,8 @@
   "rename": "Umbenennen",
   "applyMetaData": "Metadaten übernehmen",
   "showInFinder": "Im Finder zeigen",
+  "newProject": "Neues Projekt",
+  "newAudioBook": "Neues Hörbuch",
   "removeCount": "{count} Einträge entfernen",
   "@removeCount": {
     "placeholders": {

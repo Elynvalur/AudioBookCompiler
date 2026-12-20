@@ -314,6 +314,18 @@ abstract class AppLocalizations {
   /// **'Im Finder zeigen'**
   String get showInFinder;
 
+  /// No description provided for @newProject.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Projekt'**
+  String get newProject;
+
+  /// No description provided for @newAudioBook.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Hörbuch'**
+  String get newAudioBook;
+
   /// No description provided for @removeCount.
   ///
   /// In de, this message translates to:
