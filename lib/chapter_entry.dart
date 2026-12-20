@@ -90,7 +90,6 @@ class _ChapterEntryState extends State<ChapterEntry> {
   @override
   Widget build(BuildContext context) {
     final duration = widget.chapter.duration;
-    final l10n = AppLocalizations.of(context)!;
     bool editMode = widget.editMode;
 
     final textStyleChapterName = TextStyle(
