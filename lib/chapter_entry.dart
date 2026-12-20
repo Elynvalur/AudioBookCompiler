@@ -23,7 +23,8 @@ class ChapterEntry extends StatefulWidget {
     this.onEditDone,
     this.onContextMenu,
     this.onRenameCall,
-    this.onFetchCoverMenuItemCall,
+    this.onFetchandUseFileCover,
+    this.onFetchAndApplyMetaData
   });
 
   final Chapter chapter;
@@ -31,9 +32,11 @@ class ChapterEntry extends StatefulWidget {
   final bool editMode;
 
   final void Function(String newTitle)? onEditDone;
+
   final void Function()? onContextMenu;
   final void Function()? onRenameCall;
-  final void Function()? onFetchCoverMenuItemCall;
+  final void Function()? onFetchandUseFileCover;
+  final void Function()? onFetchAndApplyMetaData;
 
   @override
   State<ChapterEntry> createState() => _ChapterEntryState();
@@ -178,24 +181,35 @@ class _ChapterEntryState extends State<ChapterEntry> {
         contextMenuIsAllowed: (_) => !widget.editMode,
         menuProvider: (_) {
           widget.onContextMenu?.call();
-          return Menu(
-            children: [
-              MenuAction(
-                title: l10n.rename,
-                callback: () => setState(() {
-                  widget.onRenameCall?.call();
-                }),
-              ),
-              MenuAction(
-                title: 'Fetch Cover',
-                callback: () => widget.onFetchCoverMenuItemCall?.call(),
-              ),
-              MenuAction(title: l10n.applyMetaData, callback: () {}),
-            ],
-          );
+          return _buildChapterEntryContextMenu();
         },
         child: cont,
       ),
+    );
+  }
+
+  Menu _buildChapterEntryContextMenu() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Menu(
+      children: [
+        MenuAction(
+          title: l10n.renameChapter,
+          callback: () => setState(() {
+            widget.onRenameCall?.call();
+          }),
+        ),
+
+        MenuAction(
+          title: l10n.fetchAndUseCover,
+          callback: () => widget.onFetchandUseFileCover?.call(),
+        ),
+
+        MenuAction(
+          state: MenuActionState.checkOff,
+          title: l10n.applyMetaData,
+          callback: () => widget.onFetchAndApplyMetaData?.call()),
+      ],
     );
   }
 }

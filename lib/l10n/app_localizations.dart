@@ -296,6 +296,12 @@ abstract class AppLocalizations {
   /// **'Ordner hinzufügen…'**
   String get addFolderMenu;
 
+  /// No description provided for @renameChapter.
+  ///
+  /// In de, this message translates to:
+  /// **'Umbenennen'**
+  String get renameChapter;
+
   /// No description provided for @rename.
   ///
   /// In de, this message translates to:
@@ -325,6 +331,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Neues Hörbuch'**
   String get newAudioBook;
+
+  /// No description provided for @fetchAndUseCover.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateicover übernehmen'**
+  String get fetchAndUseCover;
 
   /// No description provided for @removeCount.
   ///

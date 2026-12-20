@@ -283,7 +283,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             onRenameCall: () {
                               setState(() => _editingChapter = _selected.first);
                             },
-                            onFetchCoverMenuItemCall: () => setState(() {
+                            onFetchandUseFileCover: () => setState(() {
                               _loadCoverFromChapterMetaData(e);
                             }),
                             onContextMenu: () {
