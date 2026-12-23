@@ -79,6 +79,6 @@ SPEC CHECKSUMS:
   shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
   super_native_extensions: c2795d6d9aedf4a79fae25cb6160b71b50549189
 
-PODFILE CHECKSUM: 8c264569fbbcfb07b585e17187adc7b0d04ce69a
+PODFILE CHECKSUM: 2ca755b44cb57f95d3aee67ab090a467b0ebfe18
 
 COCOAPODS: 1.17.0
