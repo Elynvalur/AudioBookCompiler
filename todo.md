@@ -6,6 +6,9 @@
 - [ ] Multiline-Editing title leads to jumping Cover-Section area
 - [ ] Implement List reordering
 - [ ] TitleBar with MenuItems and About
+    - [ ] Sort
+        - [ ] by tracknumber (in Metadata)
+        - [ ] by Title
 - [ ] Apply Metadata from file to project
 
 ## Saving

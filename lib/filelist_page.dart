@@ -13,6 +13,8 @@ import 'models/chapter.dart';
 
 import 'l10n/app_localizations.dart';
 
+enum ChapterListSort { byTrackNumber, byTitleName }
+
 class FileListAlternativePage extends StatefulWidget {
   const FileListAlternativePage({super.key});
 
@@ -43,7 +45,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
       .where((t) => t.isNotEmpty)
       .toSet();
 
-    Future<void> _loadCoverFromChapterMetaData(Chapter chapter) async {
+  Future<void> _loadCoverFromChapterMetaData(Chapter chapter) async {
     _cover.value = await Cover.fromMetaData(chapter);
   }
 
@@ -157,20 +159,26 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
-  Future<void> _loadChapters(Iterable<DropItem> files) async {
+  Future<void> _loadChapters(
+    Iterable<DropItem> files, {
+    ChapterListSort sortOrder = ChapterListSort.byTrackNumber,
+  }) async {
     // Loads the Metadata for all chapters in _chapterFiles where the duration is not null (= not maintained yet)
+
+    final bool autoSort = _chapterFiles.isEmpty;
 
     for (final file in files) {
       final Chapter chapter = await Chapter.fromFfprobe(file.path);
 
       if (!mounted) return;
-
-      setState(() {
-        _chapterFiles.add(chapter);
-        // final album = chapter.album;
-        // if (album != null && album.isNotEmpty) _chapterTitles.add(album);
-      });
+      _chapterFiles.add(chapter);
     }
+
+    setState(() {
+      if (autoSort) {
+        sortChapterList(sortOrder: sortOrder);
+      }
+    });
     return;
   }
 
@@ -242,14 +250,12 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                   // controller: scrollController,
                   scrollController: _scChapters,
                   onReorderItem: (oldIndex, newIndex) {
-
                     final movedChapter = _chapterFiles[oldIndex];
 
                     setState(() {
                       _chapterFiles.removeAt(oldIndex);
                       _chapterFiles.insert(newIndex, movedChapter);
                     });
-
                   },
                   buildDefaultDragHandles: true,
 
@@ -327,5 +333,32 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
               ),
             ),
     );
+  }
+
+  void sortChapterList({
+    ChapterListSort sortOrder = ChapterListSort.byTrackNumber,
+  }) {
+    _chapterFiles.sort((a, b) {
+      final int comp;
+
+      switch (sortOrder) {
+        case ChapterListSort.byTitleName:
+          comp = Comparable.compare(a.title ?? '', b.title ?? '');
+
+        case ChapterListSort.byTrackNumber:
+          if (a.tracknumber == null && b.tracknumber != null) {
+            comp = 1;
+          } else if (a.tracknumber != null && b.tracknumber == null) {
+            comp = -1;
+          } else if (a.tracknumber == null && b.tracknumber == null) {
+            comp = 0;
+          } else {
+            comp = Comparable.compare(a.tracknumber!, b.tracknumber!);
+          }
+      }
+
+      // In case the sort function yields identical values, the filePath is used as a tieBreaker to ensure a reliable sort order
+      return comp != 0 ? comp : Comparable.compare(a.filePath, b.filePath);
+    });
   }
 }
