@@ -16,3 +16,7 @@
     - [ ] Single .m4b files
     - [ ] Full Audio Book
     - [ ] Single File-Export (e.g. via context menu)
+
+# Irgendwann mal
+- [ ] Drag and Drop auf das App-Icon; benötigt Swift und kommt an Flutter über AppDelegate
+- [ ] Kommando-Zelen Argumente handeln, kommt ggf. über die main() an

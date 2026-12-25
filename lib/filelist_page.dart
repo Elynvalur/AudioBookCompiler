@@ -241,7 +241,16 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                 child: ReorderableListView(
                   // controller: scrollController,
                   scrollController: _scChapters,
-                  onReorderItem: (_, _) {},
+                  onReorderItem: (oldIndex, newIndex) {
+
+                    final movedChapter = _chapterFiles[oldIndex];
+
+                    setState(() {
+                      _chapterFiles.removeAt(oldIndex);
+                      _chapterFiles.insert(newIndex, movedChapter);
+                    });
+
+                  },
                   buildDefaultDragHandles: true,
 
                   padding: EdgeInsets.all(4),
