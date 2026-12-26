@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:audio_book_compiler/chapter_entry.dart';
 import 'package:audio_book_compiler/sidebar.dart';
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:file_selector/file_selector.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -159,27 +162,24 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
-  Future<void> _loadChapters(
-    Iterable<DropItem> files, {
-    ChapterListSort sortOrder = ChapterListSort.byTrackNumber,
+  Future<List<Chapter>> _loadChapters(
+    Iterable<FileSystemEntity> files, {
+    required bool recursive,
   }) async {
-    // Loads the Metadata for all chapters in _chapterFiles where the duration is not null (= not maintained yet)
-
-    final bool autoSort = _chapterFiles.isEmpty;
+    final List<Chapter> validFiles = [];
 
     for (final file in files) {
-      final Chapter chapter = await Chapter.fromFfprobe(file.path);
-
-      if (!mounted) return;
-      _chapterFiles.add(chapter);
+      if (await FileSystemEntity.isFile(file.path)) {
+        if (hasExtension(file.path, audioBookFileTypes)) {
+          validFiles.add(await Chapter.fromFfprobe(file.path));
+        }
+      } else if (recursive && await FileSystemEntity.isDirectory(file.path)) {
+        final dirFiles = await Directory(file.path).list().toList();
+        validFiles.addAll(await _loadChapters(dirFiles, recursive: false));
+      }
     }
 
-    setState(() {
-      if (autoSort) {
-        sortChapterList(sortOrder: sortOrder);
-      }
-    });
-    return;
+    return validFiles;
   }
 
   Widget _buildAudioListArea() {
@@ -196,12 +196,17 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
           _draggingChapterListArea = false;
         }),
       },
-      onDragDone: (details) {
-        Iterable<DropItem> validFiles = details.files.where(
-          (e) => hasExtension(e.path, audioBookFileTypes),
-        );
+      onDragDone: (details) async {
+        final files = details.files.map((e) => File(e.path));
 
-        _loadChapters(validFiles);
+       final bool sort = _chapterFiles.isEmpty ? true : false;
+        _chapterFiles.addAll(await _loadChapters(files, recursive: true));
+        setState(() {
+         
+          if (sort) {
+            sortChapterList(sortOrder: ChapterListSort.byTrackNumber);
+          }
+        });
       },
       child: _chapterFiles.isEmpty
           ? Center(
