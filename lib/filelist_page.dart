@@ -171,7 +171,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     for (final file in files) {
       if (await FileSystemEntity.isFile(file.path)) {
         if (hasExtension(file.path, audioBookFileTypes)) {
-          validFiles.add(await Chapter.fromFfprobe(file.path));
+          validFiles.add(await Chapter.fromFile(file.path));
         }
       } else if (recursive && await FileSystemEntity.isDirectory(file.path)) {
         final dirFiles = await Directory(file.path).list().toList();

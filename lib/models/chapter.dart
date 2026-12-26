@@ -18,7 +18,7 @@ class Chapter {
   int? tracknumber;
   Duration? duration;
 
-  static Future<Chapter> fromFfprobe(String path) async {
+  static Future<Chapter> fromFile(String path) async {
     Chapter chapter = Chapter._(path);
     Map<String, dynamic> tags = await readMetadata(chapter);
     chapter.tags = tags;
