@@ -27,10 +27,11 @@ class FileListAlternativePage extends StatefulWidget {
 class _FileListAlternativePageState extends State<FileListAlternativePage> {
   final Set<Chapter> _selected = {};
   final ScrollController _scChapters = ScrollController();
-  final List<Chapter> _chapterFiles = [];
+  
   final ValueNotifier<Cover?> _cover = ValueNotifier(null);
   final FocusNode _listFocus = FocusNode();
 
+  List<Chapter> _chapterFiles = [];
   Iterable<Chapter> _duplicates = [];
   bool _draggingChapterListArea = false;
   Chapter? _editingChapter;
@@ -222,7 +223,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
           _duplicates = _chapterFiles.where((e) => duplicatePaths.contains(e.file.path));
 
           if (sort) {
-            sortChapterList(sortOrder: ChapterListSort.byTrackNumber);
+            _chapterFiles = sortChapterList(sortOrder: ChapterListSort.byTrackNumber);
           }
         });
       },
@@ -359,10 +360,13 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
-  void sortChapterList({
+  List<Chapter> sortChapterList({
     ChapterListSort sortOrder = ChapterListSort.byTrackNumber,
   }) {
-    _chapterFiles.sort((a, b) {
+
+    List<Chapter> chapters = List.of(_chapterFiles);
+ 
+    chapters.sort((a, b) {
       final int comp;
 
       switch (sortOrder) {
@@ -384,5 +388,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
       // In case the sort function yields identical values, the file.path is used as a tieBreaker to ensure a reliable sort order
       return comp != 0 ? comp : Comparable.compare(a.file.path, b.file.path);
     });
+
+    return chapters;
   }
 }
