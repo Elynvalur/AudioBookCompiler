@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 
 import '../ffprobe.dart';
+import 'cover.dart';
 
 class Chapter {
   Chapter._(String filePath) : file = File(filePath);
@@ -18,6 +19,7 @@ class Chapter {
   String? genre;
   int? tracknumber;
   Duration? duration;
+  Cover? cover;
 
   static Future<Chapter> fromFile(String path) async {
     Chapter chapter = Chapter._(path);
@@ -42,10 +44,16 @@ class Chapter {
       chapter.album = album;
       chapter.artist = artist;
       chapter.genre = genre;
+
+      chapter.cover = await chapter._loadCover();
     } catch (e) {
       debugPrint(e.toString());
     }
 
     return chapter;
+  }
+
+  Future<Cover> _loadCover() async {
+    return await Cover.fromMetaData(this);
   }
 }
