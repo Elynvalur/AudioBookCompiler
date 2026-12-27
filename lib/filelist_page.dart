@@ -326,7 +326,11 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                               setState(() => _editingChapter = _selected.first);
                             },
                             onFetchandUseFileCover: () => setState(() {
-                              _loadCoverFromChapterMetaData(e);
+                              if (e.cover != null) {
+                                _cover.value = e.cover;
+                              } else {
+                                _loadCoverFromChapterMetaData(e);
+                              }
                             }),
                             onSortRequest: (selectedSortOrder) {
                               setState(
