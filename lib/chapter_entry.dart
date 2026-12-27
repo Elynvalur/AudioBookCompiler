@@ -1,9 +1,12 @@
 import 'package:audio_book_compiler/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 
 import 'models/chapter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'package:super_context_menu/super_context_menu.dart';
+
+import 'utils.dart';
 
 String formatDuration(Duration? d) {
   if (d == null) return '–';
@@ -21,12 +24,13 @@ class ChapterEntry extends StatefulWidget {
     required this.isDuplicate,
     this.highlighted = false,
     this.editMode = false,
-    
+
     this.onEditDone,
     this.onContextMenu,
     this.onRenameCall,
     this.onFetchandUseFileCover,
-    this.onFetchAndApplyMetaData
+    this.onFetchAndApplyMetaData,
+    this.onSortRequest,
   });
 
   final Chapter chapter;
@@ -40,6 +44,8 @@ class ChapterEntry extends StatefulWidget {
   final void Function()? onRenameCall;
   final void Function()? onFetchandUseFileCover;
   final void Function()? onFetchAndApplyMetaData;
+
+  final void Function(ChapterListSort sortOrder)? onSortRequest;
 
   @override
   State<ChapterEntry> createState() => _ChapterEntryState();
@@ -152,7 +158,9 @@ class _ChapterEntryState extends State<ChapterEntry> {
                     : Text(
                         widget.chapter.title ?? '',
                         softWrap: false,
-                        style: widget.isDuplicate ? textStyleDuplicate : textStyleChapterName,
+                        style: widget.isDuplicate
+                            ? textStyleDuplicate
+                            : textStyleChapterName,
                         overflow: TextOverflow.ellipsis,
                       ),
                 Text(
@@ -203,9 +211,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
       children: [
         MenuAction(
           title: l10n.renameChapter,
-          callback: () => setState(() {
-            widget.onRenameCall?.call();
-          }),
+          callback: () => widget.onRenameCall?.call(),
         ),
 
         MenuAction(
@@ -216,7 +222,26 @@ class _ChapterEntryState extends State<ChapterEntry> {
         MenuAction(
           state: MenuActionState.checkOff,
           title: l10n.applyMetaData,
-          callback: () => widget.onFetchAndApplyMetaData?.call()),
+          callback: () => widget.onFetchAndApplyMetaData?.call(),
+        ),
+
+        MenuSeparator(),
+
+        Menu(
+          title: 'Sort list...',
+          children: [
+            MenuAction(
+              title: 'by chapter title',
+              callback: () =>
+                  widget.onSortRequest?.call(ChapterListSort.byTitleName),
+            ),
+            MenuAction(
+              title: 'by track number',
+              callback: () =>
+                  widget.onSortRequest?.call(ChapterListSort.byTrackNumber),
+            ),
+          ],
+        ),
       ],
     );
   }

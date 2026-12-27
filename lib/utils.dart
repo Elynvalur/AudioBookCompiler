@@ -1,5 +1,7 @@
 import 'package:file_selector/file_selector.dart';
 
+enum ChapterListSort { byTrackNumber, byTitleName }
+
 bool hasExtension(String path, XTypeGroup types) =>
     types.extensions!.contains(path.split('.').last.toLowerCase());
 

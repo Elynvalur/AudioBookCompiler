@@ -15,8 +15,6 @@ import 'models/chapter.dart';
 
 import 'l10n/app_localizations.dart';
 
-enum ChapterListSort { byTrackNumber, byTitleName }
-
 class FileListAlternativePage extends StatefulWidget {
   const FileListAlternativePage({super.key});
 
@@ -27,7 +25,7 @@ class FileListAlternativePage extends StatefulWidget {
 class _FileListAlternativePageState extends State<FileListAlternativePage> {
   final Set<Chapter> _selected = {};
   final ScrollController _scChapters = ScrollController();
-  
+
   final ValueNotifier<Cover?> _cover = ValueNotifier(null);
   final FocusNode _listFocus = FocusNode();
 
@@ -220,10 +218,14 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
         _chapterFiles.addAll(await _loadChapters(files, recursive: true));
         Set<String> duplicatePaths = _evalDuplicates(_chapterFiles);
         setState(() {
-          _duplicates = _chapterFiles.where((e) => duplicatePaths.contains(e.file.path));
+          _duplicates = _chapterFiles.where(
+            (e) => duplicatePaths.contains(e.file.path),
+          );
 
           if (sort) {
-            _chapterFiles = sortChapterList(sortOrder: ChapterListSort.byTrackNumber);
+            _chapterFiles = sortChapterList(
+              sortOrder: ChapterListSort.byTrackNumber,
+            );
           }
         });
       },
@@ -326,6 +328,13 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             onFetchandUseFileCover: () => setState(() {
                               _loadCoverFromChapterMetaData(e);
                             }),
+                            onSortRequest: (selectedSortOrder) {
+                              setState(
+                                () => _chapterFiles = sortChapterList(
+                                  sortOrder: selectedSortOrder,
+                                ),
+                              );
+                            },
                             onContextMenu: () {
                               if (!_selected.contains(e)) {
                                 setState(
@@ -363,9 +372,8 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   List<Chapter> sortChapterList({
     ChapterListSort sortOrder = ChapterListSort.byTrackNumber,
   }) {
-
     List<Chapter> chapters = List.of(_chapterFiles);
- 
+
     chapters.sort((a, b) {
       final int comp;
 
