@@ -22,7 +22,7 @@ class Cover {
   static Future<Cover> fromMetaData(Chapter chapter) async {
     final processResult = await Process.run('ffmpeg', [
       '-i',
-      chapter.filePath,
+      chapter.file.path,
       '-map',
       '0:2',
       '-c',

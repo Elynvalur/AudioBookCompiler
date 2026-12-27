@@ -36,7 +36,7 @@ try {
     'format=duration:format_tags',
     '-of',
     'json',
-    chapter.filePath,
+    chapter.file.path,
   ]);
 
   Map<String, dynamic> metaTags =

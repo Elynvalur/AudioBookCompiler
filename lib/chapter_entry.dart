@@ -18,8 +18,10 @@ class ChapterEntry extends StatefulWidget {
   const ChapterEntry({
     super.key,
     required this.chapter,
+    required this.isDuplicate,
     this.highlighted = false,
     this.editMode = false,
+    
     this.onEditDone,
     this.onContextMenu,
     this.onRenameCall,
@@ -30,6 +32,7 @@ class ChapterEntry extends StatefulWidget {
   final Chapter chapter;
   final bool highlighted;
   final bool editMode;
+  final bool isDuplicate;
 
   final void Function(String newTitle)? onEditDone;
 
@@ -74,6 +77,12 @@ class _ChapterEntryState extends State<ChapterEntry> {
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: MacosColors.controlTextColor,
+  );
+
+  static const textStyleDuplicate = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: MacosColors.appleRed,
   );
 
   static const textStyleEditing = TextStyle(
@@ -143,13 +152,13 @@ class _ChapterEntryState extends State<ChapterEntry> {
                     : Text(
                         widget.chapter.title ?? '',
                         softWrap: false,
-                        style: textStyleChapterName,
+                        style: widget.isDuplicate ? textStyleDuplicate : textStyleChapterName,
                         overflow: TextOverflow.ellipsis,
                       ),
                 Text(
                   _hovering
-                      ? widget.chapter.filePath.split('/').last
-                      : widget.chapter.filePath,
+                      ? widget.chapter.file.path.split('/').last
+                      : widget.chapter.file.path,
                   softWrap: false,
                   style: textStyleFilePath,
                   overflow: TextOverflow.ellipsis,

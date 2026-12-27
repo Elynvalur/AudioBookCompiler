@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:audio_book_compiler/chapter_entry.dart';
 import 'package:audio_book_compiler/sidebar.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:file_selector/file_selector.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +31,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   final ValueNotifier<Cover?> _cover = ValueNotifier(null);
   final FocusNode _listFocus = FocusNode();
 
+  Iterable<Chapter> _duplicates = [];
   bool _draggingChapterListArea = false;
   Chapter? _editingChapter;
 
@@ -42,11 +42,11 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     super.dispose();
   }
 
-  Set<String> get _chapterAlbums => _chapterFiles
-      .map((c) => c.album)
-      .whereType<String>()
-      .where((t) => t.isNotEmpty)
-      .toSet();
+  // Set<String> get _chapterAlbums => _chapterFiles
+  //     .map((c) => c.album)
+  //     .whereType<String>()
+  //     .where((t) => t.isNotEmpty)
+  //     .toSet();
 
   Future<void> _loadCoverFromChapterMetaData(Chapter chapter) async {
     _cover.value = await Cover.fromMetaData(chapter);
@@ -162,6 +162,22 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
+  Set<String> _evalDuplicates(List<Chapter> chapters) {
+    final Set<String> processedFilePaths = {};
+    final Set<String> duplicatePaths = {};
+
+    for (final e in chapters) {
+      // debugPrint('Processing Chapter ${e.tracknumber}...');
+      if (processedFilePaths.contains(e.file.path)) {
+        // debugPrint('Duplicate found! ${e.tracknumber}');
+        duplicatePaths.add(e.file.path);
+      }
+      processedFilePaths.add(e.file.path);
+    }
+
+    return duplicatePaths;
+  }
+
   Future<List<Chapter>> _loadChapters(
     Iterable<FileSystemEntity> files, {
     required bool recursive,
@@ -199,10 +215,12 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
       onDragDone: (details) async {
         final files = details.files.map((e) => File(e.path));
 
-       final bool sort = _chapterFiles.isEmpty ? true : false;
+        final bool sort = _chapterFiles.isEmpty ? true : false;
         _chapterFiles.addAll(await _loadChapters(files, recursive: true));
+        Set<String> duplicatePaths = _evalDuplicates(_chapterFiles);
         setState(() {
-         
+          _duplicates = _chapterFiles.where((e) => duplicatePaths.contains(e.file.path));
+
           if (sort) {
             sortChapterList(sortOrder: ChapterListSort.byTrackNumber);
           }
@@ -300,6 +318,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             chapter: e,
                             highlighted: _selected.contains(e),
                             editMode: identical(_editingChapter, e),
+                            isDuplicate: _duplicates.contains(e),
                             onRenameCall: () {
                               setState(() => _editingChapter = _selected.first);
                             },
@@ -362,8 +381,8 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
           }
       }
 
-      // In case the sort function yields identical values, the filePath is used as a tieBreaker to ensure a reliable sort order
-      return comp != 0 ? comp : Comparable.compare(a.filePath, b.filePath);
+      // In case the sort function yields identical values, the file.path is used as a tieBreaker to ensure a reliable sort order
+      return comp != 0 ? comp : Comparable.compare(a.file.path, b.file.path);
     });
   }
 }

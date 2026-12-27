@@ -1,14 +1,15 @@
 // ignore: unused_import
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 
 import '../ffprobe.dart';
 
 class Chapter {
-  Chapter._(this.filePath);
+  Chapter._(String filePath) : file = File(filePath);
 
-  final String filePath;
+  final File file;
   late final String? initialTitle;
   late Map<String, dynamic> tags;
   String? title;
@@ -24,7 +25,7 @@ class Chapter {
     chapter.tags = tags;
 
     try {
-      final d = double.parse(chapter.tags!['format']['duration']);
+      final d = double.parse(chapter.tags['format']['duration']);
       final duration = Duration(microseconds: (d * 1000000).round());
       final title = (chapter.tags['format']['tags']['title'] as String);
       final album = (chapter.tags['format']['tags']['album'] as String);
