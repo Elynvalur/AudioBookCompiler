@@ -8,6 +8,7 @@ import 'package:macos_ui/macos_ui.dart';
 import 'package:super_context_menu/super_context_menu.dart';
 
 import 'utils.dart';
+import 'theme/app_textStyles.dart';
 
 String formatDuration(Duration? d) {
   if (d == null) return '–';
@@ -80,28 +81,6 @@ class _ChapterEntryState extends State<ChapterEntry> {
     }
   }
 
-  static const textStyleChapterNumber = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-    color: MacosColors.controlTextColor,
-  );
-
-  static const textStyleDuplicate = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-    color: MacosColors.appleRed,
-  );
-
-  static const textStyleEditing = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-    color: MacosColors.appleRed,
-  );
-
-  static const textStyleFilePath = TextStyle(
-    fontSize: 12,
-    color: MacosColors.textBackgroundColor,
-  );
 
   @override
   Widget build(BuildContext context) {
