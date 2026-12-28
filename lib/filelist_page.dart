@@ -161,7 +161,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
-  Set<String> _evalDuplicates(List<Chapter> chapters) {
+  Set<String> _evalDuplicateFiles(List<Chapter> chapters) {
     final Set<String> processedFilePaths = {};
     final Set<String> duplicatePaths = {};
 
@@ -199,6 +199,8 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
 
   Widget _buildAudioListArea() {
     final l10n = AppLocalizations.of(context)!;
+    Set<String> duplicatePaths = _evalDuplicateFiles(_chapterFiles);
+    // TODO: Add Duplicate Names check
 
     return DropTarget(
       onDragEntered: (details) => {
@@ -216,7 +218,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
 
         final bool sort = _chapterFiles.isEmpty ? true : false;
         _chapterFiles.addAll(await _loadChapters(files, recursive: true));
-        Set<String> duplicatePaths = _evalDuplicates(_chapterFiles);
+
         setState(() {
           _duplicates = _chapterFiles.where(
             (e) => duplicatePaths.contains(e.file.path),
