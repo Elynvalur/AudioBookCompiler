@@ -1,5 +1,6 @@
 import 'package:audio_book_compiler/utils.dart';
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:macos_ui/macos_ui.dart';
 
@@ -58,6 +59,7 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                       : Stack(
                           children: [
                             Image.memory(cov.bytes),
+                            if (kDebugMode)
                             if (cov.size != null)
                               Text(
                                 '${cov.size!.width.toInt()} × ${cov.size!.height.toInt()}',
