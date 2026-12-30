@@ -1,40 +1,47 @@
-import 'package:flutter/painting.dart';
-
+import 'package:flutter/cupertino.dart';
 import 'app_colors.dart';
 
 /// All text styles of the app in one place. Named by role, colors come from [AppColors].
-abstract final class AppTextStyles {
+abstract final class AppTextStyles{
   static const double _listFontSize = 12;
   static const FontWeight _listFontWeight = FontWeight.w600;
 
   // Chapter list: chapter name
-  static const TextStyle chapterName = TextStyle(
+  static TextStyle chapterName(BuildContext context) => TextStyle(
     fontSize: _listFontSize,
     fontWeight: _listFontWeight,
-    color: AppColors.chapterTitle,
+    color: CupertinoDynamicColor.resolve(CupertinoColors.label, context)
   );
 
-  static const TextStyle chapterNameEdited = TextStyle(
-    fontSize: _listFontSize,
-    fontWeight: _listFontWeight,
-    color: AppColors.edited,
+  static TextStyle audiobookTitleTextStyle(BuildContext context) => TextStyle(
+    color: CupertinoDynamicColor.resolve(CupertinoColors.label, context),
+    fontWeight: FontWeight.bold,
+    fontSize: 16,
   );
 
-  static const TextStyle chapterNameDuplicate = TextStyle(
+  static TextStyle chapterNameEdited(BuildContext context) => TextStyle(
     fontSize: _listFontSize,
     fontWeight: _listFontWeight,
-    color: AppColors.duplicate,
+    color: CupertinoDynamicColor.resolve(CupertinoColors.systemOrange, context),
   );
 
-  static const TextStyle chapterNameEditing = TextStyle(
+  static TextStyle chapterNameDuplicate(BuildContext context) => TextStyle(
     fontSize: _listFontSize,
     fontWeight: _listFontWeight,
-    color: AppColors.editing,
+    color: CupertinoDynamicColor.resolve(CupertinoColors.systemRed, context),
+  );
+
+  static TextStyle chapterNameEditing(BuildContext context) => TextStyle(
+    fontSize: _listFontSize,
+    fontWeight: _listFontWeight,
+    color: CupertinoDynamicColor.resolve(CupertinoColors.label, context),
   );
 
   // Chapter list: file path below the name
-  static const TextStyle filePath = TextStyle(
+  static TextStyle filePath(BuildContext context) => TextStyle(
     fontSize: _listFontSize,
-    color: AppColors.filePath,
+    color: CupertinoDynamicColor.resolve(CupertinoColors.secondaryLabel, context),
   );
 }
+
+

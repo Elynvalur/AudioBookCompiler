@@ -84,17 +84,17 @@ class _ChapterEntryState extends State<ChapterEntry> {
     }
   }
 
-  TextStyle get _chapterNameStyle {
-    if (widget.isDuplicate) return AppTextStyles.chapterNameDuplicate;
-    if (_isEdited()) return AppTextStyles.chapterNameEdited;
-    return AppTextStyles.chapterName;
-  }
-
   @override
   Widget build(BuildContext context) {
     final duration = widget.chapter.duration;
     final Cover? cover = widget.chapter.cover;
     bool editMode = widget.editMode;
+
+    TextStyle chapterNameStyle() {
+    if (widget.isDuplicate) return AppTextStyles.chapterNameDuplicate(context);
+    if (_isEdited()) return AppTextStyles.chapterNameEdited(context);
+    return AppTextStyles.chapterName(context);
+  }
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
@@ -171,7 +171,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                               padding: EdgeInsets.all(0),
                               placeholder: 'Chapter Title',
                               focusNode: _textboxFocus,
-                              style: AppTextStyles.chapterNameEditing,
+                              style: AppTextStyles.chapterNameEditing(context),
                               onSubmitted: (value) => setState(() {
                                 widget.chapter.title = value;
                                 widget.onEditDone?.call(value);
@@ -180,7 +180,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                           : Text(
                               widget.chapter.title ?? '',
                               softWrap: false,
-                              style: _chapterNameStyle,
+                              style: chapterNameStyle(),
                               overflow: TextOverflow.ellipsis,
                             ),
                       Text(
@@ -188,7 +188,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             ? widget.chapter.file.path.split('/').last
                             : widget.chapter.file.path,
                         softWrap: false,
-                        style: AppTextStyles.filePath,
+                        style: AppTextStyles.filePath(context),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],

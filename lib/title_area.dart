@@ -1,6 +1,7 @@
 import 'package:macos_ui/macos_ui.dart';
 import 'package:flutter/cupertino.dart';
 import 'l10n/app_localizations.dart';
+import 'theme/app_text_styles.dart';
 
 class TitleArea extends StatefulWidget {
   const TitleArea({super.key});
@@ -52,11 +53,7 @@ class _TitleAreaState extends State<TitleArea> {
       text: _audiobookTitle ?? l10n.newAudioBook,
     );
 
-    TextStyle titleTextStyle = TextStyle(
-      color: CupertinoDynamicColor.resolve(CupertinoColors.label, context),
-      fontWeight: FontWeight.bold,
-      fontSize: 16,
-    );
+    
 
     return GestureDetector(
       onTap: () => setState(() {
@@ -72,14 +69,14 @@ class _TitleAreaState extends State<TitleArea> {
               maxLines: 3,
               textAlign: TextAlign.center,
               focusNode: titleEditFocusNode,
-              style: titleTextStyle,
+              style: AppTextStyles.audiobookTitleTextStyle(context),
               selectionColor: CupertinoDynamicColor.resolve(CupertinoColors.secondarySystemFill, context),
               cursorColor: CupertinoDynamicColor.resolve(MacosColors.systemBlueColor, context),
               backgroundCursorColor: CupertinoColors.transparent,
             )
           : Text(
               _audiobookTitle ?? l10n.newAudioBook,
-              style: titleTextStyle,
+              style: AppTextStyles.audiobookTitleTextStyle(context),
               textAlign: TextAlign.center,
             ),
     );
