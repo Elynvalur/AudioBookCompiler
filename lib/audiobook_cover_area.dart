@@ -2,9 +2,7 @@ import 'package:audio_book_compiler/theme/app_colors.dart';
 import 'package:audio_book_compiler/theme/app_text_styles.dart';
 import 'package:audio_book_compiler/utils.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:macos_ui/macos_ui.dart';
 
 import 'l10n/app_localizations.dart';
 import 'models/cover.dart';
