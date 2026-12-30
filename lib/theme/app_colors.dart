@@ -1,22 +1,13 @@
-import 'package:flutter/painting.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:macos_ui/macos_ui.dart';
 
-/// All colors of the app in one place. Named by role, not by where they are used.
 abstract final class AppColors {
   // Cover placeholder
-  static const Color coverPlaceholder = MacosColors.systemGrayColor;
-  static const Color coverPlaceholderBorder = MacosColors.systemGrayColor;
+  static Color coverPlaceholder(BuildContext context) =>
+      CupertinoDynamicColor.resolve(CupertinoColors.secondarySystemBackground, context);
 
-  // Chapter list
-  static const Color chapterTitle = MacosColors.controlTextColor;
-  static const Color filePath = MacosColors.textBackgroundColor;
+  static Color coverPlaceholderBorder(BuildContext context) =>
+      CupertinoDynamicColor.resolve(CupertinoColors.systemGrey, context).withValues(alpha: 0.1);
 
-  // States
-  static const Color duplicate = MacosColors.appleRed;
-  static const Color editing = MacosColors.appleRed;
-  static const Color edited = MacosColors.systemOrangeColor;
+  static Color coverPlaceholderDragging(BuildContext context) =>
+      CupertinoDynamicColor.resolve(CupertinoColors.systemFill, context);
 }
-
-
-

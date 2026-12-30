@@ -1,3 +1,5 @@
+import 'package:audio_book_compiler/theme/app_colors.dart';
+import 'package:audio_book_compiler/theme/app_text_styles.dart';
 import 'package:audio_book_compiler/utils.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/foundation.dart';
@@ -17,7 +19,7 @@ class AudiobookCoverArea extends StatefulWidget {
 }
 
 class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
-  bool _draggingCoverArea = false;
+  bool _userIsDragging = false;
 
   Future<void> _loadCoverFromPath(String path) async {
     widget.coverValueNotifier.value = await Cover.fromPath(path);
@@ -28,75 +30,79 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
     final l10n = AppLocalizations.of(context)!;
 
     return Expanded(
-      child: DropTarget(
-        child: ValueListenableBuilder(
-          valueListenable: widget.coverValueNotifier,
-          builder: (context, cov, _) {
-            return Container(
-              padding: EdgeInsets.fromLTRB(10, 10, 10, 10),
-              alignment: AlignmentGeometry.center,
-              //decoration: BoxDecoration(border: BoxBorder.all()),
-              child: SizedBox(
-                width: 150,
-                height: 150,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          DropTarget(
+            child: ValueListenableBuilder(
+              valueListenable: widget.coverValueNotifier,
+              builder: (context, cover, _) {
+                return Container(
+                  padding: EdgeInsets.fromLTRB(10, 10, 10, 10),
+                  alignment: AlignmentGeometry.center,
+                  //decoration: BoxDecoration(border: BoxBorder.all()),
+                  child: SizedBox(
+                    width: 150,
+                    height: 150,
 
-                // Actual Album Cover Drop Area
-                child: Container(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: _draggingCoverArea
-                        ? MacosColors.windowFrameColor
-                        : (cov == null)
-                        ? MacosColors.systemGrayColor.withValues(alpha: 0.1)
-                        : MacosColors.transparent,
-                    borderRadius: BorderRadius.circular(8),
+                    // Actual Album Cover Drop Area
+                    child: Container(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: _userIsDragging
+                            ? AppColors.coverPlaceholderDragging(context)
+                            : AppColors.coverPlaceholder(context),
+                        borderRadius: BorderRadius.circular(8),
+                        border: BoxBorder.all(color: AppColors.coverPlaceholderBorder(context))
+                      ),
+                      child: (cover == null)
+                          ? _userIsDragging
+                                ? Text(l10n.coverDropHint)
+                                : Text(l10n.noCoverHint)
+                          : Image.memory(cover.bytes),
+                    ),
                   ),
-                  child: (cov == null)
-                      ? _draggingCoverArea
-                            ? Text(l10n.coverDropHint)
-                            : Text(l10n.noCoverHint)
-                      : Stack(
-                          children: [
-                            Image.memory(cov.bytes),
-                            if (kDebugMode)
-                            if (cov.size != null)
-                              Text(
-                                '${cov.size!.width.toInt()} × ${cov.size!.height.toInt()}',
-                                style: TextStyle(
-                                  color: MacosColors.appleMagenta,
-                                  backgroundColor: MacosColors.black,
-                                ),
-                              ),
-                          ],
-                        ),
-                ),
-              ),
-            );
-          },
-        ),
-        onDragEntered: (details) => setState(() {
-          _draggingCoverArea = true;
-        }),
-        onDragExited: (details) => setState(() {
-          _draggingCoverArea = false;
-        }),
-        onDragUpdated: (details) => setState(() {
-          _draggingCoverArea = true;
-        }),
-        onDragDone: (details) {
-          setState(() => _draggingCoverArea = false);
+                );
+              },
+            ),
+            onDragEntered: (details) => setState(() {
+              _userIsDragging = true;
+            }),
+            onDragExited: (details) => setState(() {
+              _userIsDragging = false;
+            }),
+            onDragUpdated: (details) => setState(() {
+              _userIsDragging = true;
+            }),
+            onDragDone: (details) {
+              setState(() => _userIsDragging = false);
 
-          // Filter the dropped files for only files with an accepted file type
-          Iterable<DropItem> validFiles = details.files.where(
-            (e) => hasExtension(e.path, coverFileTypes),
-          );
+              // Filter the dropped files for only files with an accepted file type
+              Iterable<DropItem> validFiles = details.files.where(
+                (e) => hasExtension(e.path, coverFileTypes),
+              );
 
-          if (validFiles.isNotEmpty) {
-            // TODO: Add cover selector popup, if multiple covers are dropped.
-            _loadCoverFromPath(validFiles.first.path);
-          }
-        },
+              if (validFiles.isNotEmpty) {
+                // TODO: Add cover selector popup, if multiple covers are dropped.
+                _loadCoverFromPath(validFiles.first.path);
+              }
+            },
+          ),
+          ValueListenableBuilder(
+            valueListenable: widget.coverValueNotifier,
+            builder: (BuildContext context, Cover? cover, _) {
+              return Container(
+                child: (cover != null)
+                    ? Text(
+                        '${cover.size!.width.toInt()} × ${cover.size!.height.toInt()}',
+                        style: AppTextStyles.coverSize(context),
+                      )
+                    : null,
+              );
+            },
+          ),
+        ],
       ),
     );
   }

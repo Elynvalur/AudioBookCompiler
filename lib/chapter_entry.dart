@@ -130,15 +130,12 @@ class _ChapterEntryState extends State<ChapterEntry> {
                         Positioned.fill(
                           child: Container(
                             decoration: BoxDecoration(
-                              color: AppColors.coverPlaceholder.withValues(
-                                alpha: 0.1,
-                              ),
+                              color: AppColors.coverPlaceholder(context),
                               borderRadius: BorderRadius.all(
                                 Radius.circular(2),
                               ),
                               border: BoxBorder.all(
-                                color: AppColors.coverPlaceholderBorder
-                                    .withValues(alpha: 0.2),
+                                color: AppColors.coverPlaceholderBorder(context),
                               ),
                             ),
                             child: cover != null
