@@ -42,6 +42,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noCoverHint => 'Kein Cover';
 
   @override
+  String get removeCover => 'Cover entfernen';
+
+  @override
   String get play => 'Abspielen';
 
   @override
