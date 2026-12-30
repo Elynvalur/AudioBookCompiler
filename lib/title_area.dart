@@ -10,18 +10,13 @@ class TitleArea extends StatefulWidget {
 }
 
 class _TitleAreaState extends State<TitleArea> {
-  static const TextStyle titleTextStyle = TextStyle(
-    color: MacosColors.black,
-    fontWeight: FontWeight.bold,
-    fontSize: 16,
-  );
 
-  static const TextStyle titleEditingTextStyle = TextStyle(
-    color: MacosColors.black,
-    backgroundColor: CupertinoColors.inactiveGray,
-    fontWeight: FontWeight.bold,
-    fontSize: 16,
-  );
+  // static const TextStyle titleEditingTextStyle = TextStyle(
+  //   color: MacosColors.black,
+  //   backgroundColor: CupertinoColors.inactiveGray,
+  //   fontWeight: FontWeight.bold,
+  //   fontSize: 16,
+  // );
 
   bool _editingTitle = false;
   String? _audiobookTitle;
@@ -57,6 +52,12 @@ class _TitleAreaState extends State<TitleArea> {
       text: _audiobookTitle ?? l10n.newAudioBook,
     );
 
+    TextStyle titleTextStyle = TextStyle(
+      color: CupertinoDynamicColor.resolve(CupertinoColors.label, context),
+      fontWeight: FontWeight.bold,
+      fontSize: 16,
+    );
+
     return GestureDetector(
       onTap: () => setState(() {
         _editingTitle = true;
@@ -71,9 +72,10 @@ class _TitleAreaState extends State<TitleArea> {
               maxLines: 3,
               textAlign: TextAlign.center,
               focusNode: titleEditFocusNode,
-              style: _editingTitle ? titleEditingTextStyle : titleTextStyle,
-              cursorColor: const Color.fromARGB(173, 8, 8, 254),
-              backgroundCursorColor: CupertinoColors.inactiveGray,
+              style: titleTextStyle,
+              selectionColor: CupertinoDynamicColor.resolve(CupertinoColors.secondarySystemFill, context),
+              cursorColor: CupertinoDynamicColor.resolve(MacosColors.systemBlueColor, context),
+              backgroundCursorColor: CupertinoColors.transparent,
             )
           : Text(
               _audiobookTitle ?? l10n.newAudioBook,
