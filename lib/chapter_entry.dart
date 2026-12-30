@@ -143,8 +143,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             child: cover != null
                                 ? LayoutBuilder(
                                   builder: (context, boxConstrainsts) {
-                                    final dpr = MediaQuery.devicePixelRatioOf(context);
-                                    return Image.memory(cover.bytes, cacheWidth: (boxConstrainsts.maxWidth * dpr).toInt(), cacheHeight: (boxConstrainsts.maxHeight * dpr).toInt());
+                                    return cover.thumbnail(context, boxConstrainsts.maxWidth, boxConstrainsts.maxHeight);
                                   })
                                 : null,
                           ),

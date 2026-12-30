@@ -10,6 +10,15 @@ class Cover {
   final String? path;
   final Size? size;
 
+  Image thumbnail(BuildContext context, double width, double height) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return Image.memory(
+      bytes,
+      cacheWidth: (width * dpr).toInt(),
+      cacheHeight: (height * dpr).toInt(),
+    );
+  }
+
   static Future<Cover> fromPath(String path) async {
     final bytes = await File(path).readAsBytes();
     final image = await decodeImageFromList(bytes);
@@ -35,9 +44,10 @@ class Cover {
     ], stdoutEncoding: null);
 
     final bytes = Uint8List.fromList(processResult.stdout);
+
     final image = await decodeImageFromList(bytes);
     final size = Size(image.width.toDouble(), image.height.toDouble());
-  
+
     return Cover._(bytes, null, size);
   }
 }
