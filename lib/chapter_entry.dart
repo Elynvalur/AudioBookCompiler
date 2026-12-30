@@ -144,7 +144,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             child: cover != null
                                 ? LayoutBuilder(
                                   builder: (context, boxConstrainsts) {
-                                    return CoverThumbnail(cover: cover, width: boxConstrainsts.maxWidth, height: boxConstrainsts.maxHeight);
+                                    return CoverThumbnail(cover: cover, width: boxConstrainsts.maxWidth);
                                   })
                                 : null,
                           ),
