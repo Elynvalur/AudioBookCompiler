@@ -2,6 +2,7 @@
 
 ## Sonstiges
 - [ ] Add cover selector popup, if multiple covers are dropped.
+- [ ] Sort by Chapter Name -> Natural Sort
 - [ ] `cover.size = null` behandeln, aktuell `cover.size!`
 - [ ] Multiline-Editing title leads to jumping Cover-Section area
 - [ ] Implement List reordering

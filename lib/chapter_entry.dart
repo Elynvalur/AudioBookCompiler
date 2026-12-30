@@ -8,7 +8,8 @@ import 'package:macos_ui/macos_ui.dart';
 import 'package:super_context_menu/super_context_menu.dart';
 
 import 'utils.dart';
-import 'theme/app_textStyles.dart';
+import 'theme/app_text_styles.dart';
+import 'theme/app_colors.dart';
 
 String formatDuration(Duration? d) {
   if (d == null) return '–';
@@ -61,6 +62,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
   @override
   void dispose() {
     _textboxFocus.dispose();
+    _chapterTitleController.dispose();
     super.dispose();
   }
 
@@ -81,122 +83,17 @@ class _ChapterEntryState extends State<ChapterEntry> {
     }
   }
 
+  TextStyle get _chapterNameStyle {
+    if (widget.isDuplicate) return AppTextStyles.chapterNameDuplicate;
+    if (_isEdited()) return AppTextStyles.chapterNameEdited;
+    return AppTextStyles.chapterName;
+  }
 
   @override
   Widget build(BuildContext context) {
     final duration = widget.chapter.duration;
     final Cover? cover = widget.chapter.cover;
     bool editMode = widget.editMode;
-
-    final textStyleChapterName = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: _isEdited()
-          ? MacosColors.systemOrangeColor
-          : MacosColors.controlTextColor,
-    );
-
-    Widget cont = AnimatedContainer(
-      clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.fromLTRB(0, 5, 5, 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: widget.highlighted
-            ? MacosColors.tickBackgroundColor
-            : MacosColors.transparent,
-      ),
-      duration: Duration(milliseconds: 500),
-      curve: Curves.easeInOut,
-
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Padding(
-              padding: EdgeInsetsGeometry.only(right: 5, left: 5),
-              child: AspectRatio(
-                aspectRatio: 1,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: MacosColors.systemGrayColor.withValues(
-                            alpha: 0.1,
-                          ),
-                          borderRadius: BorderRadius.all(Radius.circular(2)),
-                          border: BoxBorder.all(
-                            color: MacosColors.systemGrayColor.withValues(
-                              alpha: 0.2,
-                            ),
-                          ),
-                        ),
-                        child: cover != null ? Image.memory(cover.bytes) : null,
-                      ),
-                    ),
-                  ],
-                  // child: Image.memory(widget.chapter.cover!.bytes),
-                  // child: Text(
-                  //   // Tracknumber
-                  //   widget.chapter.tracknumber.toString(),
-                  //   style: textStyleChapterNumber,
-                  // ),
-                ),
-              ),
-            ),
-
-            Expanded(
-              child: Column(
-                spacing: 2,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  editMode
-                      ? MacosTextField.borderless(
-                          controller: _chapterTitleController,
-                          padding: EdgeInsets.all(0),
-                          placeholder: 'Chapter Title',
-                          focusNode: _textboxFocus,
-                          style: textStyleEditing,
-                          onSubmitted: (value) => setState(() {
-                            widget.chapter.title = value;
-                            widget.onEditDone?.call(value);
-                          }),
-                        )
-                      : Text(
-                          widget.chapter.title ?? '',
-                          softWrap: false,
-                          style: widget.isDuplicate
-                              ? textStyleDuplicate
-                              : textStyleChapterName,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                  Text(
-                    _hovering
-                        ? widget.chapter.file.path.split('/').last
-                        : widget.chapter.file.path,
-                    softWrap: false,
-                    style: textStyleFilePath,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  formatDuration(duration),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                ),
-                //Text('01:34:32', style: TextStyle(fontSize: 12)),
-              ],
-            ),
-            SizedBox(width: 50),
-          ],
-        ),
-      ),
-    );
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
@@ -207,7 +104,115 @@ class _ChapterEntryState extends State<ChapterEntry> {
           widget.onContextMenu?.call();
           return _buildChapterEntryContextMenu();
         },
-        child: cont,
+        child: AnimatedContainer(
+          clipBehavior: Clip.antiAlias,
+          padding: EdgeInsets.fromLTRB(0, 5, 5, 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: widget.highlighted
+                ? MacosColors.tickBackgroundColor
+                : MacosColors.transparent,
+          ),
+          duration: Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: EdgeInsetsGeometry.only(right: 5, left: 5),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.coverPlaceholder.withValues(
+                                alpha: 0.1,
+                              ),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(2),
+                              ),
+                              border: BoxBorder.all(
+                                color: AppColors.coverPlaceholderBorder
+                                    .withValues(alpha: 0.2),
+                              ),
+                            ),
+                            child: cover != null
+                                ? LayoutBuilder(
+                                  builder: (context, boxConstrainsts) {
+                                    final dpr = MediaQuery.devicePixelRatioOf(context);
+                                    return Image.memory(cover.bytes, cacheWidth: (boxConstrainsts.maxWidth * dpr).toInt(), cacheHeight: (boxConstrainsts.maxHeight * dpr).toInt());
+                                  })
+                                : null,
+                          ),
+                        ),
+                      ],
+                      // child: Image.memory(widget.chapter.cover!.bytes),
+                      // child: Text(
+                      //   // Tracknumber
+                      //   widget.chapter.tracknumber.toString(),
+                      //   style: textStyleChapterNumber,
+                      // ),
+                    ),
+                  ),
+                ),
+
+                Expanded(
+                  child: Column(
+                    spacing: 2,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      editMode
+                          ? MacosTextField.borderless(
+                              controller: _chapterTitleController,
+                              padding: EdgeInsets.all(0),
+                              placeholder: 'Chapter Title',
+                              focusNode: _textboxFocus,
+                              style: AppTextStyles.chapterNameEditing,
+                              onSubmitted: (value) => setState(() {
+                                widget.chapter.title = value;
+                                widget.onEditDone?.call(value);
+                              }),
+                            )
+                          : Text(
+                              widget.chapter.title ?? '',
+                              softWrap: false,
+                              style: _chapterNameStyle,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                      Text(
+                        _hovering
+                            ? widget.chapter.file.path.split('/').last
+                            : widget.chapter.file.path,
+                        softWrap: false,
+                        style: AppTextStyles.filePath,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      formatDuration(duration),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    //Text('01:34:32', style: TextStyle(fontSize: 12)),
+                  ],
+                ),
+                SizedBox(width: 50),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
