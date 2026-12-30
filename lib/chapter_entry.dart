@@ -6,6 +6,7 @@ import 'models/cover.dart';
 import 'package:flutter/widgets.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'package:super_context_menu/super_context_menu.dart';
+import 'cover_thumbnail.dart';
 
 import 'utils.dart';
 import 'theme/app_text_styles.dart';
@@ -143,7 +144,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             child: cover != null
                                 ? LayoutBuilder(
                                   builder: (context, boxConstrainsts) {
-                                    return cover.thumbnail(context, boxConstrainsts.maxWidth, boxConstrainsts.maxHeight);
+                                    return CoverThumbnail(cover: cover, width: boxConstrainsts.maxWidth, height: boxConstrainsts.maxHeight);
                                   })
                                 : null,
                           ),
