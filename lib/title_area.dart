@@ -57,34 +57,29 @@ class _TitleAreaState extends State<TitleArea> {
       text: _audiobookTitle ?? l10n.newAudioBook,
     );
 
-    return Container(
-      alignment: AlignmentGeometry.center,
-
-      //decoration: BoxDecoration(border: BoxBorder.all()),
-      child: GestureDetector(
-        onTap: () => setState(() {
-          _editingTitle = true;
-          titleEditFocusNode.requestFocus();
-        }),
-        child: _editingTitle
-            ? EditableText(
-                controller: textEditingController,
-                onSubmitted: (_) => _submitNewTitle(textEditingController),
-                onTapOutside: (_) => _submitNewTitle(textEditingController),
-                showCursor: true,
-                maxLines: 5,
-                textAlign: TextAlign.center,
-                focusNode: titleEditFocusNode,
-                style: _editingTitle ? titleEditingTextStyle : titleTextStyle,
-                cursorColor: const Color.fromARGB(173, 8, 8, 254),
-                backgroundCursorColor: CupertinoColors.inactiveGray,
-              )
-            : Text(
-                _audiobookTitle ?? l10n.newAudioBook,
-                style: titleTextStyle,
-                textAlign: TextAlign.center,
-              ),
-      ),
+    return GestureDetector(
+      onTap: () => setState(() {
+        _editingTitle = true;
+        titleEditFocusNode.requestFocus();
+      }),
+      child: _editingTitle
+          ? EditableText(
+              controller: textEditingController,
+              onSubmitted: (_) => _submitNewTitle(textEditingController),
+              onTapOutside: (_) => _submitNewTitle(textEditingController),
+              showCursor: true,
+              maxLines: 3,
+              textAlign: TextAlign.center,
+              focusNode: titleEditFocusNode,
+              style: _editingTitle ? titleEditingTextStyle : titleTextStyle,
+              cursorColor: const Color.fromARGB(173, 8, 8, 254),
+              backgroundCursorColor: CupertinoColors.inactiveGray,
+            )
+          : Text(
+              _audiobookTitle ?? l10n.newAudioBook,
+              style: titleTextStyle,
+              textAlign: TextAlign.center,
+            ),
     );
   }
 }

@@ -6,7 +6,11 @@ import 'title_area.dart';
 import 'metadata_table.dart';
 
 class SidebarArea extends StatelessWidget {
-  const SidebarArea({super.key, required this.coverValueNotifier, this.onCoverChanged});
+  const SidebarArea({
+    super.key,
+    required this.coverValueNotifier,
+    this.onCoverChanged,
+  });
 
   final ValueNotifier<Cover?> coverValueNotifier;
   final void Function(Future<Cover>? newCover)? onCoverChanged;
@@ -15,12 +19,20 @@ class SidebarArea extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(10, 15, 10, 15),
-      child: Column(
+      child: Stack(
         children: [
-          TitleArea(),
-          AudiobookCoverArea(coverValueNotifier: coverValueNotifier,),
-          Divider(),
-          MetadataTable(),
+          Column(
+            children: [
+              AudiobookCoverArea(coverValueNotifier: coverValueNotifier),
+              Divider(),
+              MetadataTable(),
+            ],
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: TitleArea()),
         ],
       ),
     );
