@@ -1,4 +1,5 @@
 import 'package:audio_book_compiler/l10n/app_localizations.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'models/chapter.dart';
@@ -71,17 +72,27 @@ class _ChapterEntryState extends State<ChapterEntry> {
     return widget.chapter.title != widget.chapter.initialTitle;
   }
 
+  void _startEditing() {
+    _chapterTitleController.text = widget.chapter.title ?? '';
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _textboxFocus.requestFocus();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // The list builds entries lazily: an entry scrolled into view can be created
+    // already in edit mode, so didUpdateWidget never sees the switch.
+    if (widget.editMode) _startEditing();
+  }
+
   @override
   void didUpdateWidget(ChapterEntry oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.editMode && !oldWidget.editMode) {
-      _chapterTitleController.text = widget.chapter.title ?? '';
-
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _textboxFocus.requestFocus(),
-      );
-    }
+    if (widget.editMode && !oldWidget.editMode) _startEditing();
   }
 
   @override
@@ -111,10 +122,15 @@ class _ChapterEntryState extends State<ChapterEntry> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             color: widget.highlighted
-                ? MacosColors.tickBackgroundColor
+                ? MacosTheme.of(context).primaryColor.withValues(alpha: 0.25)
+                : _hovering
+                ? CupertinoDynamicColor.resolve(
+                        CupertinoColors.quaternarySystemFill,
+                        context,
+                      )
                 : MacosColors.transparent,
           ),
-          duration: Duration(milliseconds: 500),
+          duration: Duration(milliseconds: 150),
           curve: Curves.easeInOut,
 
           child: IntrinsicHeight(

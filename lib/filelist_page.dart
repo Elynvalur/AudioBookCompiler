@@ -91,16 +91,48 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     );
   }
 
-  Future<void> _scrollToChapter(Chapter c) async {
-    final i = _chapterFiles.indexOf(c);
+  // One stable key per chapter, so its widget can be located (and measured) in the list
+  final Expando<GlobalKey> _entryKeys = Expando();
+  GlobalKey _keyFor(Chapter c) => _entryKeys[c] ??= GlobalKey();
 
-    // FIXME: at the end of the scroll list, ugly scroll animation
-    // FIXME: calulate height of the list elements.
-    return await _scChapters.animateTo(
-      i * 45,
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.linear,
-    );
+  /// Scrolls just far enough to make [c] visible (no-op if it already is).
+  Future<void> _scrollToChapter(Chapter c) async {
+    if (!_scChapters.hasClients) return;
+    final key = _keyFor(c);
+
+    // The list only builds visible entries. If [c] is far away it has no
+    // widget yet, so jump close to it (using a measured entry height) first.
+    if (key.currentContext == null) {
+      final built = _chapterFiles
+          .map((e) => _keyFor(e).currentContext)
+          .nonNulls
+          .firstOrNull;
+      final height = built?.size?.height ?? 45;
+      final pos = _scChapters.position;
+      _scChapters.jumpTo(
+        (_chapterFiles.indexOf(c) * height).clamp(
+          pos.minScrollExtent,
+          pos.maxScrollExtent,
+        ),
+      );
+      await WidgetsBinding.instance.endOfFrame;
+    }
+
+    // Each call only scrolls in its own direction (down / up), so together
+    // they move the minimum amount and respect the scroll extents.
+    for (final policy in [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      final ctx = key.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      await Scrollable.ensureVisible(
+        ctx,
+        alignmentPolicy: policy,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   Widget _buildBottomBar() {
@@ -286,6 +318,9 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                     });
                   },
                   buildDefaultDragHandles: true,
+                  // Default adds a Material with elevation (shadow) while dragging; on desktop that flashes on every click
+                  proxyDecorator: (child, index, animation) =>
+                      Material(type: MaterialType.transparency, child: child),
 
                   padding: EdgeInsets.all(4),
                   children: _chapterFiles
@@ -320,6 +355,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             });
                           },
                           child: ChapterEntry(
+                            key: _keyFor(e),
                             chapter: e,
                             highlighted: _selected.contains(e),
                             editMode: identical(_editingChapter, e),
