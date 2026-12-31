@@ -113,7 +113,8 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                                         tooltip: l10n.removeCover,
                                         onPressed: () async {
                                           if (await showDeleteCoverDialog(context)) {
-                                            setState(() => widget.coverValueNotifier.value = null);
+                                            if (!mounted) return;
+                                            widget.coverValueNotifier.value = null;
                                           }
                                         },
                                       ),
