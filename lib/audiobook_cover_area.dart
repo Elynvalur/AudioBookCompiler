@@ -111,9 +111,11 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                                       opacity: _hovering ? 1 : 0,
                                       child: _RemoveCoverButton(
                                         tooltip: l10n.removeCover,
-                                        onPressed: () =>
-                                            showDeleteCoverDialog(context),
-                                        // TODO: remove the cover
+                                        onPressed: () async {
+                                          if (await showDeleteCoverDialog(context)) {
+                                            setState(() => widget.coverValueNotifier.value = null);
+                                          }
+                                        },
                                       ),
                                     ),
                                   ),
@@ -167,8 +169,11 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
   }
 }
 
-Future showDeleteCoverDialog(BuildContext context) {
-  return showMacosAlertDialog(
+Future<bool> showDeleteCoverDialog(BuildContext context) async {
+
+  bool deleteCover = false;
+  
+  deleteCover = await showMacosAlertDialog(
     context: context,
     builder: (_) {
       return MacosAlertDialog(
@@ -187,19 +192,20 @@ Future showDeleteCoverDialog(BuildContext context) {
           // Ref. https://github.com/macosui/macos_ui/issues/486.
           color: AppColors.alertButtonColor(context),
           controlSize: ControlSize.large,
-
           child: Text('Remove'),
-          onPressed: () {},
+          onPressed: () => Navigator.pop(context, true),
         ),
         secondaryButton: PushButton(
           controlSize: ControlSize.large,
           secondary: true,
           child: Text('Cancel'),
-          onPressed: () {},
+          onPressed: () => Navigator.pop(context, false),
         ),
       );
     },
   );
+
+  return deleteCover;
 }
 
 /// Small round "remove" button: dark circle, turns red on hover.
