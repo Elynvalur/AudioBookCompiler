@@ -178,6 +178,7 @@ Future<bool> showDeleteCoverDialog(BuildContext context) async {
     context: context,
     builder: (_) {
       return MacosAlertDialog(
+        // TODO: Swap Default Flutter Logo
         appIcon: FlutterLogo(size: 64),
         title: Text(
           'Remove Title Cover',
