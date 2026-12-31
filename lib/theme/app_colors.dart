@@ -10,4 +10,13 @@ abstract final class AppColors {
 
   static Color coverPlaceholderDragging(BuildContext context) =>
       CupertinoDynamicColor.resolve(CupertinoColors.systemFill, context);
+
+  static Color primaryButtonColor(BuildContext context) =>
+      CupertinoDynamicColor.resolve(CupertinoColors.activeBlue, context);
+
+  static Color secondaryButtonColor(BuildContext context) =>
+      CupertinoDynamicColor.resolve(CupertinoColors.secondarySystemFill, context);
+
+  static Color alertButtonColor(BuildContext context) =>
+      CupertinoDynamicColor.resolve(CupertinoColors.destructiveRed, context);
 }

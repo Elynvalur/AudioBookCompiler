@@ -88,9 +88,13 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                             : Stack(
                                 children: [
                                   LayoutBuilder(
-                                  builder: (context, boxConstrainsts) {
-                                    return CoverThumbnail(cover: cover, width: boxConstrainsts.maxWidth);
-                                  }),
+                                    builder: (context, boxConstrainsts) {
+                                      return CoverThumbnail(
+                                        cover: cover,
+                                        width: boxConstrainsts.maxWidth,
+                                      );
+                                    },
+                                  ),
                                   // Dark scrim so the white button is readable in light and dark mode
                                   AnimatedContainer(
                                     duration: Duration(milliseconds: 200),
@@ -107,6 +111,8 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                                       opacity: _hovering ? 1 : 0,
                                       child: _RemoveCoverButton(
                                         tooltip: l10n.removeCover,
+                                        onPressed: () =>
+                                            showDeleteCoverDialog(context),
                                         // TODO: remove the cover
                                       ),
                                     ),
@@ -159,6 +165,41 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
       ),
     );
   }
+}
+
+Future showDeleteCoverDialog(BuildContext context) {
+  return showMacosAlertDialog(
+    context: context,
+    builder: (_) {
+      return MacosAlertDialog(
+        appIcon: FlutterLogo(size: 64),
+        title: Text(
+          'Remove Title Cover',
+          style: MacosTheme.of(context).typography.headline,
+        ),
+        message: Text(
+          'Do you want to remove the existing title cover?',
+          textAlign: TextAlign.center,
+          style: MacosTypography.of(context).headline,
+        ),
+        primaryButton: PushButton(
+          // BUG: Issue in package:macos_ui/src/buttons/push_button.dart, that PushButtons are always the default color.
+          // Ref. https://github.com/macosui/macos_ui/issues/486.
+          color: AppColors.alertButtonColor(context),
+          controlSize: ControlSize.large,
+
+          child: Text('Remove'),
+          onPressed: () {},
+        ),
+        secondaryButton: PushButton(
+          controlSize: ControlSize.large,
+          secondary: true,
+          child: Text('Cancel'),
+          onPressed: () {},
+        ),
+      );
+    },
+  );
 }
 
 /// Small round "remove" button: dark circle, turns red on hover.
