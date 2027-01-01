@@ -63,6 +63,7 @@ class ChapterEntry extends StatefulWidget {
 
 class _ChapterEntryState extends State<ChapterEntry> {
   bool _hovering = false;
+  bool _hoveringCover = false;
   final TextEditingController _chapterTitleController = TextEditingController();
   final FocusNode _textboxFocus = FocusNode();
 
@@ -149,15 +150,29 @@ class _ChapterEntryState extends State<ChapterEntry> {
                   child: AspectRatio(
                     aspectRatio: 1,
                     child: Stack(
+                      clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: Duration(milliseconds: 200),
+                            curve: Curves.easeOut,
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: AppColors.coverPlaceholder(context),
                               borderRadius: BorderRadius.all(
                                 Radius.circular(5),
                               ),
+                              // Soft glow in the system accent color, only while hovering the cover
+                              boxShadow: _hoveringCover && cover != null
+                                  ? [
+                                      BoxShadow(
+                                        color: MacosTheme.of(
+                                          context,
+                                        ).primaryColor.withValues(alpha: 0.5),
+                                        blurRadius: 8,
+                                      ),
+                                    ]
+                                  : [],
                               border: BoxBorder.all(
                                 color: AppColors.coverPlaceholderBorder(
                                   context,
@@ -167,19 +182,30 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             child: cover != null
                                 ? LayoutBuilder(
                                     builder: (context, boxConstrainsts) {
+                                      final String heroTag =
+                                          'heroTag_${widget.key.toString()}';
 
-                                      final String heroTag = 'heroTag_${widget.key.toString()}';
-
-                                      return GestureDetector(
-                                        onTap: () {
-                                          debugPrint(heroTag);
-                                          showDialogCoverFullView(context, cover, heroTag);
-                                        },
-                                        child: Hero(
-                                          tag: heroTag,
-                                          child: CoverThumbnail(
-                                            cover: cover,
-                                            width: boxConstrainsts.maxWidth,
+                                      return MouseRegion(
+                                        onEnter: (_) => setState(
+                                          () => _hoveringCover = true,
+                                        ),
+                                        onExit: (_) => setState(
+                                          () => _hoveringCover = false,
+                                        ),
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            showDialogCoverFullView(
+                                              context,
+                                              cover,
+                                              heroTag,
+                                            );
+                                          },
+                                          child: Hero(
+                                            tag: heroTag,
+                                            child: CoverThumbnail(
+                                              cover: cover,
+                                              width: boxConstrainsts.maxWidth,
+                                            ),
                                           ),
                                         ),
                                       );
@@ -293,7 +319,11 @@ class _ChapterEntryState extends State<ChapterEntry> {
     );
   }
 
-  void showDialogCoverFullView(BuildContext context, Cover cover, String heroTag) {
+  void showDialogCoverFullView(
+    BuildContext context,
+    Cover cover,
+    String heroTag,
+  ) {
     Navigator.of(context).push(
       PageRouteBuilder(
         opaque: false,
