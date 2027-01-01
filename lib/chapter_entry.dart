@@ -145,10 +145,11 @@ class _ChapterEntryState extends State<ChapterEntry> {
                       children: [
                         Positioned.fill(
                           child: Container(
+                            clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: AppColors.coverPlaceholder(context),
                               borderRadius: BorderRadius.all(
-                                Radius.circular(2),
+                                Radius.circular(5),
                               ),
                               border: BoxBorder.all(
                                 color: AppColors.coverPlaceholderBorder(context),
@@ -162,13 +163,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                                 : null,
                           ),
                         ),
-                      ],
-                      // child: Image.memory(widget.chapter.cover!.bytes),
-                      // child: Text(
-                      //   // Tracknumber
-                      //   widget.chapter.tracknumber.toString(),
-                      //   style: textStyleChapterNumber,
-                      // ),
+                      ]
                     ),
                   ),
                 ),
