@@ -232,7 +232,6 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   Widget _buildAudioListArea() {
     final l10n = AppLocalizations.of(context)!;
     Set<String> duplicatePaths = _evalDuplicateFiles(_chapterFiles);
-    // TODO: Add Duplicate Names check
 
     return DropTarget(
       onDragEntered: (details) => {
@@ -324,9 +323,10 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
 
                   padding: EdgeInsets.all(4),
                   children: _chapterFiles
+                      .indexed
                       .map(
                         (e) => GestureDetector(
-                          key: ObjectKey(e),
+                          key: ObjectKey(e.$2),
                           onTap: () {
                             final keys = HardwareKeyboard.instance;
 
@@ -336,10 +336,10 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                               _selected.clear();
                             }
                             setState(() {
-                              if (_selected.contains(e)) {
-                                _selected.remove(e);
+                              if (_selected.contains(e.$2)) {
+                                _selected.remove(e.$2);
                               } else {
-                                _selected.add(e);
+                                _selected.add(e.$2);
                               }
 
                               _editingChapter = null;
@@ -350,24 +350,26 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                             _listFocus.requestFocus();
                             setState(() {
                               _selected.clear();
-                              _selected.add(e);
-                              _editingChapter = e;
+                              _selected.add(e.$2);
+                              _editingChapter = e.$2;
                             });
                           },
                           child: ChapterEntry(
-                            key: _keyFor(e),
-                            chapter: e,
-                            highlighted: _selected.contains(e),
-                            editMode: identical(_editingChapter, e),
-                            isDuplicate: _duplicates.contains(e),
+                            key: _keyFor(e.$2),
+                            chapter: e.$2,
+                            isFirst: e.$1 == 0,
+                            isLast: e.$1 == _chapterFiles.length - 1,
+                            highlighted: _selected.contains(e.$2),
+                            editMode: identical(_editingChapter, e.$2),
+                            isDuplicate: _duplicates.contains(e.$2),
                             onRenameCall: () {
                               setState(() => _editingChapter = _selected.first);
                             },
                             onFetchandUseFileCover: () => setState(() {
-                              if (e.cover != null) {
-                                _cover.value = e.cover;
+                              if (e.$2.cover != null) {
+                                _cover.value = e.$2.cover;
                               } else {
-                                _loadCoverFromChapterMetaData(e);
+                                _loadCoverFromChapterMetaData(e.$2);
                               }
                             }),
                             onSortRequest: (selectedSortOrder) {
@@ -378,17 +380,17 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                               );
                             },
                             onContextMenu: () {
-                              if (!_selected.contains(e)) {
+                              if (!_selected.contains(e.$2)) {
                                 setState(
                                   () => _selected
                                     ..clear()
-                                    ..add(e),
+                                    ..add(e.$2),
                                 );
                               }
                             },
                             onEditDone: (_) async {
                               final next = _selected
-                                  .skipWhile((c) => c != e)
+                                  .skipWhile((c) => c != e.$2)
                                   .skip(1)
                                   .firstOrNull;
 

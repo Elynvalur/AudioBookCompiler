@@ -1,10 +1,8 @@
 import 'package:audio_book_compiler/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
 import 'models/chapter.dart';
 import 'models/cover.dart';
-import 'package:flutter/widgets.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'package:super_context_menu/super_context_menu.dart';
 import 'cover_thumbnail.dart';
@@ -29,6 +27,8 @@ class ChapterEntry extends StatefulWidget {
     required this.isDuplicate,
     this.highlighted = false,
     this.editMode = false,
+    this.isFirst = false,
+    this.isLast = false,
 
     this.onEditDone,
     this.onContextMenu,
@@ -42,6 +42,8 @@ class ChapterEntry extends StatefulWidget {
   final bool highlighted;
   final bool editMode;
   final bool isDuplicate;
+  final bool isFirst;
+  final bool isLast;
 
   final void Function(String newTitle)? onEditDone;
 
@@ -118,8 +120,9 @@ class _ChapterEntryState extends State<ChapterEntry> {
         },
         child: AnimatedContainer(
           clipBehavior: Clip.antiAlias,
-          padding: EdgeInsets.fromLTRB(0, 5, 5, 8),
+          padding: EdgeInsets.fromLTRB(0, 5, 0, 5),
           decoration: BoxDecoration(
+            //border: BoxBorder.all(),
             borderRadius: BorderRadius.circular(8),
             color: widget.highlighted
                 ? MacosTheme.of(context).primaryColor.withValues(alpha: 0.25)
