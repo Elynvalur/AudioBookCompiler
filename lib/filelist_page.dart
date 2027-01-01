@@ -60,6 +60,8 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
     return MacosWindow(
       child: MacosScaffold(
         toolBar: ToolBar(
+          title: Text('New Project.abproj'),
+          centerTitle: true,
           actions: [
             ToolBarIconButton(
               label: "Add",
@@ -181,11 +183,6 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                   controlSize: ControlSize.large,
                   child: Text('Compile'),
                   onPressed: () => Navigator.pop(context),
-                ),
-                PushButton(
-                  controlSize: ControlSize.large,
-                  child: Text('Test'),
-                  onPressed: () {},
                 ),
               ],
             ),
