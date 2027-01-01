@@ -1,23 +1,26 @@
 # Audiobook Compiler
 
+![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Release](https://img.shields.io/badge/release-not%20yet%20released-lightgrey)
+![Platform](https://img.shields.io/badge/platform-macOS-blue)
+![Flutter](https://img.shields.io/badge/built%20with-Flutter-02569B?logo=flutter&logoColor=white)
+
 A free, open source app that combines your audio files into a single audiobook.
 
 ![Audiobook Compiler on macOS](docs/screenshot.png)
-
-> **Status:** In development, currently macOS only.
 
 ## Why?
 
 There used to be several apps for this, but most of the ones I've found are paid now. Audiobook Compiler is meant to be a free alternative.
 
-## Features
+## Features and ToDos
 
-- Combine multiple audio files into one audiobook
-- Quickly inline rename and reorder chapters
-- Group several files into a single chapter
-- Add a cover and metadata (title, author, genre)
-- Preview your tracks before compiling
-- Save your work as a project file (`.abproj`)
+- [ ] Combine multiple audio files into one audiobook
+- [ ] Quickly inline rename and reorder chapters
+- [ ] Group several files into a single chapter
+- [ ] Add a cover and metadata (title, author, genre)
+- [ ] Prelisten your tracks before compiling
+- [ ] Save your work as a project file (`.abproj`)
 
 ## Getting Started
 
