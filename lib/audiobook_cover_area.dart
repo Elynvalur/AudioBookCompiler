@@ -171,7 +171,7 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                 child: (cover != null)
                     ? Text(
                         '${cover.size!.width.toInt()} × ${cover.size!.height.toInt()}',
-                        style: AppTextStyles.coverSize(context),
+                        style: AppTextStyles.tetriaryText(context),
                       )
                     : null,
               );

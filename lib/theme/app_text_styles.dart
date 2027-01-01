@@ -36,7 +36,7 @@ abstract final class AppTextStyles {
     color: CupertinoDynamicColor.resolve(CupertinoColors.label, context),
   );
 
-  static TextStyle filePath(BuildContext context) => TextStyle(
+  static TextStyle secondaryText(BuildContext context) => TextStyle(
     fontSize: _listFontSize,
     color: CupertinoDynamicColor.resolve(
       CupertinoColors.secondaryLabel,
@@ -44,7 +44,7 @@ abstract final class AppTextStyles {
     ),
   );
 
-  static TextStyle coverSize(BuildContext context) => TextStyle(
+  static TextStyle tetriaryText(BuildContext context) => TextStyle(
     fontSize: _listFontSize * 0.9,
     color: CupertinoDynamicColor.resolve(
       CupertinoColors.tertiaryLabel,

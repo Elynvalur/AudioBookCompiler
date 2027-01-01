@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:audio_book_compiler/chapter_entry.dart';
 import 'package:audio_book_compiler/sidebar.dart';
+import 'package:audio_book_compiler/theme/app_text_styles.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 
 import 'package:flutter/cupertino.dart';
@@ -32,6 +33,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
   List<Chapter> _chapterFiles = [];
   Iterable<Chapter> _duplicates = [];
   bool _draggingChapterListArea = false;
+  bool _loadingChapters = false;
   Chapter? _editingChapter;
 
   @override
@@ -248,7 +250,12 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
         final files = details.files.map((e) => File(e.path));
 
         final bool sort = _chapterFiles.isEmpty ? true : false;
-        _chapterFiles.addAll(await _loadChapters(files, recursive: true));
+        try {
+          _loadingChapters = true;
+          _chapterFiles.addAll(await _loadChapters(files, recursive: true));
+        } finally {
+          _loadingChapters = false;
+        }
 
         setState(() {
           _duplicates = _chapterFiles.where(
@@ -266,6 +273,13 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
           ? Center(
               child: _draggingChapterListArea
                   ? Text('Drag Chapter Files here')
+                  : _loadingChapters
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 10,
+                      children: [ProgressCircle(),
+                       Text('Reading Files...',style: AppTextStyles.secondaryText(context))],
+                    )
                   : Text(l10n.emptyHint),
             )
           : CallbackShortcuts(
@@ -322,8 +336,7 @@ class _FileListAlternativePageState extends State<FileListAlternativePage> {
                       Material(type: MaterialType.transparency, child: child),
 
                   padding: EdgeInsets.all(4),
-                  children: _chapterFiles
-                      .indexed
+                  children: _chapterFiles.indexed
                       .map(
                         (e) => GestureDetector(
                           key: ObjectKey(e.$2),

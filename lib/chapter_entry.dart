@@ -199,7 +199,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             ? widget.chapter.file.path.split('/').last
                             : widget.chapter.file.path,
                         softWrap: false,
-                        style: AppTextStyles.filePath(context),
+                        style: AppTextStyles.secondaryText(context),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
