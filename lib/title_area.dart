@@ -66,13 +66,14 @@ class _TitleAreaState extends State<TitleArea> {
               onSubmitted: (_) => _submitNewTitle(textEditingController),
               onTapOutside: (_) => _submitNewTitle(textEditingController),
               showCursor: true,
-              maxLines: 3,
+              maxLines: 1, // required in order to enable selectAllOnFocus
               textAlign: TextAlign.center,
               focusNode: titleEditFocusNode,
               style: AppTextStyles.audiobookTitleTextStyle(context),
               selectionColor: CupertinoDynamicColor.resolve(CupertinoColors.secondarySystemFill, context),
               cursorColor: CupertinoDynamicColor.resolve(MacosColors.systemBlueColor, context),
               backgroundCursorColor: CupertinoColors.transparent,
+              selectAllOnFocus: true,
             )
           : Text(
               _audiobookTitle ?? l10n.newAudioBook,
