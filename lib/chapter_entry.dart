@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:audio_book_compiler/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 import 'models/chapter.dart';
 import 'models/cover.dart';
@@ -164,9 +167,21 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             child: cover != null
                                 ? LayoutBuilder(
                                     builder: (context, boxConstrainsts) {
-                                      return CoverThumbnail(
-                                        cover: cover,
-                                        width: boxConstrainsts.maxWidth,
+
+                                      final String heroTag = 'heroTag_${widget.key.toString()}';
+
+                                      return GestureDetector(
+                                        onTap: () {
+                                          debugPrint(heroTag);
+                                          showDialogCoverFullView(context, cover, heroTag);
+                                        },
+                                        child: Hero(
+                                          tag: heroTag,
+                                          child: CoverThumbnail(
+                                            cover: cover,
+                                            width: boxConstrainsts.maxWidth,
+                                          ),
+                                        ),
                                       );
                                     },
                                   )
@@ -275,6 +290,45 @@ class _ChapterEntryState extends State<ChapterEntry> {
           ],
         ),
       ],
+    );
+  }
+
+  void showDialogCoverFullView(BuildContext context, Cover cover, String heroTag) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: MacosColors.black.withAlpha(100),
+        pageBuilder: (context, _, _) {
+          return Dialog(
+            backgroundColor: MacosColors.transparent,
+            elevation: 0,
+            shadowColor: MacosColors.transparent,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  return SizedBox(
+                    height: constraints.maxHeight * 0.9,
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Hero(
+                        curve: Curves.fastEaseInToSlowEaseOut,
+                        tag: heroTag,
+                        child: Image.memory(cover.bytes),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
+        transitionsBuilder: (context, transition, _, child) {
+          return FadeTransition(opacity: transition, child: child);
+        },
+        barrierDismissible: true,
+        barrierLabel: 'Cover Detail View',
+      ),
     );
   }
 }

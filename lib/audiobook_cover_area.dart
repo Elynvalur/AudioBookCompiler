@@ -88,9 +88,7 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                                   ? Text(l10n.coverDropHint)
                                   : Text(l10n.noCoverHint)
                             : GestureDetector(
-                                onTap: () {
-                                  showDialogCoverFullView(context, cover);
-                                },
+                                onTap: () => showDialogCoverFullView(context, cover),
                                 child: Stack(
                                   children: [
                                     LayoutBuilder(
