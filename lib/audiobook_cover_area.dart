@@ -95,9 +95,12 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                                   children: [
                                     LayoutBuilder(
                                       builder: (context, boxConstrainsts) {
-                                        return CoverThumbnail(
-                                          cover: cover,
-                                          width: boxConstrainsts.maxWidth,
+                                        return Hero(
+                                          tag: 'mainCoverHero',
+                                          child: CoverThumbnail(
+                                            cover: cover,
+                                            width: boxConstrainsts.maxWidth,
+                                          ),
                                         );
                                       },
                                     ),
@@ -181,34 +184,41 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
 }
 
 void showDialogCoverFullView(BuildContext context, Cover cover) {
-  showGeneralDialog(
-    context: context,
-    transitionDuration: Duration(milliseconds: 200),
-    pageBuilder: (context, _, _) {
-      return Dialog(
-        backgroundColor: MacosColors.transparent,
-        elevation: 0,
-        shadowColor: MacosColors.transparent,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              return SizedBox(
-                height: constraints.maxHeight * 0.9,
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: Image.memory(cover.bytes),
-                ),
-              );
-            },
+  Navigator.of(context).push(
+    PageRouteBuilder(
+      opaque: false,
+      barrierColor: MacosColors.black.withAlpha(100),
+      pageBuilder: (context, _, _) {
+        return Dialog(
+          backgroundColor: MacosColors.transparent,
+          elevation: 0,
+          shadowColor: MacosColors.transparent,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                return SizedBox(
+                  height: constraints.maxHeight * 0.9,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Hero(
+                      curve: Curves.fastEaseInToSlowEaseOut,
+                      tag: 'mainCoverHero',
+                      child: Image.memory(cover.bytes),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      );
-    },
-    transitionBuilder: (context, transition, _, child) {
-      return FadeTransition(opacity: transition, child: child,);},
-    barrierDismissible: true,
-    barrierLabel: 'Cover Detail View',
+        );
+      },
+      transitionsBuilder: (context, transition, _, child) {
+        return FadeTransition(opacity: transition, child: child);
+      },
+      barrierDismissible: true,
+      barrierLabel: 'Cover Detail View',
+    ),
   );
 }
 
