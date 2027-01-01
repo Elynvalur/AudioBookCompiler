@@ -37,7 +37,7 @@ abstract final class AppTextStyles {
   );
 
   static TextStyle secondaryText(BuildContext context) => TextStyle(
-    fontSize: _listFontSize,
+    fontSize: _listFontSize - 1,
     color: CupertinoDynamicColor.resolve(
       CupertinoColors.secondaryLabel,
       context,

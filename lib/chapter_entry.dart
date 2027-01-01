@@ -104,10 +104,11 @@ class _ChapterEntryState extends State<ChapterEntry> {
     bool editMode = widget.editMode;
 
     TextStyle chapterNameStyle() {
-    if (widget.isDuplicate) return AppTextStyles.chapterNameDuplicate(context);
-    if (_isEdited()) return AppTextStyles.chapterNameEdited(context);
-    return AppTextStyles.chapterName(context);
-  }
+      if (widget.isDuplicate)
+        return AppTextStyles.chapterNameDuplicate(context);
+      if (_isEdited()) return AppTextStyles.chapterNameEdited(context);
+      return AppTextStyles.chapterName(context);
+    }
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
@@ -128,9 +129,9 @@ class _ChapterEntryState extends State<ChapterEntry> {
                 ? MacosTheme.of(context).primaryColor.withValues(alpha: 0.25)
                 : _hovering
                 ? CupertinoDynamicColor.resolve(
-                        CupertinoColors.quaternarySystemFill,
-                        context,
-                      )
+                    CupertinoColors.quaternarySystemFill,
+                    context,
+                  )
                 : MacosColors.transparent,
           ),
           duration: Duration(milliseconds: 150),
@@ -155,18 +156,24 @@ class _ChapterEntryState extends State<ChapterEntry> {
                                 Radius.circular(5),
                               ),
                               border: BoxBorder.all(
-                                color: AppColors.coverPlaceholderBorder(context),
+                                color: AppColors.coverPlaceholderBorder(
+                                  context,
+                                ),
                               ),
                             ),
                             child: cover != null
                                 ? LayoutBuilder(
-                                  builder: (context, boxConstrainsts) {
-                                    return CoverThumbnail(cover: cover, width: boxConstrainsts.maxWidth);
-                                  })
+                                    builder: (context, boxConstrainsts) {
+                                      return CoverThumbnail(
+                                        cover: cover,
+                                        width: boxConstrainsts.maxWidth,
+                                      );
+                                    },
+                                  )
                                 : null,
                           ),
                         ),
-                      ]
+                      ],
                     ),
                   ),
                 ),
@@ -196,8 +203,8 @@ class _ChapterEntryState extends State<ChapterEntry> {
                             ),
                       Text(
                         _hovering
-                            ? widget.chapter.file.path.split('/').last
-                            : widget.chapter.file.path,
+                            ? widget.chapter.file.path
+                            : widget.chapter.file.path.split('/').last,
                         softWrap: false,
                         style: AppTextStyles.secondaryText(context),
                         overflow: TextOverflow.ellipsis,
