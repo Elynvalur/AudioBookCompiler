@@ -1,8 +1,7 @@
 import 'package:flutter/cupertino.dart';
-import 'app_colors.dart';
 
 /// All text styles of the app in one place. Named by role, colors come from [AppColors].
-abstract final class AppTextStyles{
+abstract final class AppTextStyles {
   static const double _listFontSize = 12;
   static const FontWeight _listFontWeight = FontWeight.w600;
 
@@ -10,7 +9,7 @@ abstract final class AppTextStyles{
   static TextStyle chapterName(BuildContext context) => TextStyle(
     fontSize: _listFontSize,
     fontWeight: _listFontWeight,
-    color: CupertinoDynamicColor.resolve(CupertinoColors.label, context)
+    color: CupertinoDynamicColor.resolve(CupertinoColors.label, context),
   );
 
   static TextStyle audiobookTitleTextStyle(BuildContext context) => TextStyle(
@@ -37,11 +36,19 @@ abstract final class AppTextStyles{
     color: CupertinoDynamicColor.resolve(CupertinoColors.label, context),
   );
 
-  // Chapter list: file path below the name
   static TextStyle filePath(BuildContext context) => TextStyle(
     fontSize: _listFontSize,
-    color: CupertinoDynamicColor.resolve(CupertinoColors.secondaryLabel, context),
+    color: CupertinoDynamicColor.resolve(
+      CupertinoColors.secondaryLabel,
+      context,
+    ),
+  );
+
+  static TextStyle coverSize(BuildContext context) => TextStyle(
+    fontSize: _listFontSize * 0.9,
+    color: CupertinoDynamicColor.resolve(
+      CupertinoColors.tertiaryLabel,
+      context,
+    ),
   );
 }
-
-

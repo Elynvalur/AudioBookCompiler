@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Kein Cover'**
   String get noCoverHint;
 
+  /// No description provided for @removeCover.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover entfernen'**
+  String get removeCover;
+
   /// No description provided for @play.
   ///
   /// In de, this message translates to:

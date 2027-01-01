@@ -11,6 +11,7 @@
   "overviewDuration": "Gesamtdauer",
   "coverDropHint": "Cover hierher ziehen",
   "noCoverHint": "Kein Cover",
+  "removeCover": "Cover entfernen",
   "play": "Abspielen",
   "pause": "Pause",
   "skipBack": "Zurück",
