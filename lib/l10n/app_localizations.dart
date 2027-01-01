@@ -305,7 +305,7 @@ abstract class AppLocalizations {
   /// No description provided for @renameChapter.
   ///
   /// In de, this message translates to:
-  /// **'Umbenennen'**
+  /// **'Kapitel Umbenennen'**
   String get renameChapter;
 
   /// No description provided for @rename.
@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @fetchAndUseCover.
   ///
   /// In de, this message translates to:
-  /// **'Dateicover übernehmen'**
+  /// **'Dateicover für Projekt übernehmen'**
   String get fetchAndUseCover;
 
   /// No description provided for @removeCount.

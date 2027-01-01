@@ -112,7 +112,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addFolderMenu => 'Ordner hinzufügen…';
 
   @override
-  String get renameChapter => 'Umbenennen';
+  String get renameChapter => 'Kapitel Umbenennen';
 
   @override
   String get rename => 'Umbenennen';
@@ -130,7 +130,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get newAudioBook => 'Neues Hörbuch';
 
   @override
-  String get fetchAndUseCover => 'Dateicover übernehmen';
+  String get fetchAndUseCover => 'Dateicover für Projekt übernehmen';
 
   @override
   String removeCount(int count) {
