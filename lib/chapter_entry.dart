@@ -210,6 +210,7 @@ class _ChapterEntryState extends State<ChapterEntry> {
                 SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       formatDuration(duration),
