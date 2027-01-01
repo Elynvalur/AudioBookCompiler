@@ -40,7 +40,7 @@
   "showInFinder": "Im Finder zeigen",
   "newProject": "Neues Projekt",
   "newAudioBook": "Neues Hörbuch",
-  "fetchAndUseCover": "Dateicover übernehmen",
+  "fetchAndUseCover": "Dateicover für Projekt übernehmen",
   "removeCount": "{count} Einträge entfernen",
   "@removeCount": {
     "placeholders": {

@@ -20,7 +20,7 @@
   "newProjectMenu": "New Project",
   "newProject": "New Project",
   "newAudioBook": "New Audiobook",
-  "fetchAndUseCover": "Fetch and Use Cover from File",
+  "fetchAndUseCover": "Use chapter cover for project",
   "openProjectMenu": "Open Project…",
   "recentMenu": "Open Recent",
   "clearRecentMenu": "Clear Menu",
