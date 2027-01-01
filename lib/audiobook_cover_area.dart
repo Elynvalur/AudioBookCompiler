@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:audio_book_compiler/cover_thumbnail.dart';
 import 'package:audio_book_compiler/theme/app_colors.dart';
 import 'package:audio_book_compiler/theme/app_text_styles.dart';
@@ -85,42 +87,50 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
                             ? _userIsDragging
                                   ? Text(l10n.coverDropHint)
                                   : Text(l10n.noCoverHint)
-                            : Stack(
-                                children: [
-                                  LayoutBuilder(
-                                    builder: (context, boxConstrainsts) {
-                                      return CoverThumbnail(
-                                        cover: cover,
-                                        width: boxConstrainsts.maxWidth,
-                                      );
-                                    },
-                                  ),
-                                  // Dark scrim so the white button is readable in light and dark mode
-                                  AnimatedContainer(
-                                    duration: Duration(milliseconds: 200),
-                                    curve: Curves.easeIn,
-                                    color: _hovering
-                                        ? Colors.black.withValues(alpha: 0.3)
-                                        : Colors.transparent,
-                                  ),
-                                  Positioned(
-                                    top: 6,
-                                    right: 6,
-                                    child: AnimatedOpacity(
+                            : GestureDetector(
+                                onTap: () {
+                                  showDialogCoverFullView(context, cover);
+                                },
+                                child: Stack(
+                                  children: [
+                                    LayoutBuilder(
+                                      builder: (context, boxConstrainsts) {
+                                        return CoverThumbnail(
+                                          cover: cover,
+                                          width: boxConstrainsts.maxWidth,
+                                        );
+                                      },
+                                    ),
+                                    // Dark scrim so the white button is readable in light and dark mode
+                                    AnimatedContainer(
                                       duration: Duration(milliseconds: 200),
-                                      opacity: _hovering ? 1 : 0,
-                                      child: _RemoveCoverButton(
-                                        tooltip: l10n.removeCover,
-                                        onPressed: () async {
-                                          if (await showDeleteCoverDialog(context)) {
-                                            if (!mounted) return;
-                                            widget.coverValueNotifier.value = null;
-                                          }
-                                        },
+                                      curve: Curves.easeIn,
+                                      color: _hovering
+                                          ? Colors.black.withValues(alpha: 0.3)
+                                          : Colors.transparent,
+                                    ),
+                                    Positioned(
+                                      top: 6,
+                                      right: 6,
+                                      child: AnimatedOpacity(
+                                        duration: Duration(milliseconds: 200),
+                                        opacity: _hovering ? 1 : 0,
+                                        child: _RemoveCoverButton(
+                                          tooltip: l10n.removeCover,
+                                          onPressed: () async {
+                                            if (await showDeleteCoverDialog(
+                                              context,
+                                            )) {
+                                              if (!mounted) return;
+                                              widget.coverValueNotifier.value =
+                                                  null;
+                                            }
+                                          },
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                       ),
                     ),
@@ -170,10 +180,41 @@ class _AudiobookCoverAreaState extends State<AudiobookCoverArea> {
   }
 }
 
-Future<bool> showDeleteCoverDialog(BuildContext context) async {
+void showDialogCoverFullView(BuildContext context, Cover cover) {
+  showGeneralDialog(
+    context: context,
+    transitionDuration: Duration(milliseconds: 200),
+    pageBuilder: (context, _, _) {
+      return Dialog(
+        backgroundColor: MacosColors.transparent,
+        elevation: 0,
+        shadowColor: MacosColors.transparent,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return SizedBox(
+                height: constraints.maxHeight * 0.9,
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Image.memory(cover.bytes),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (context, transition, _, child) {
+      return FadeTransition(opacity: transition, child: child,);},
+    barrierDismissible: true,
+    barrierLabel: 'Cover Detail View',
+  );
+}
 
+Future<bool> showDeleteCoverDialog(BuildContext context) async {
   bool deleteCover = false;
-  
+
   deleteCover = await showMacosAlertDialog(
     context: context,
     builder: (_) {
